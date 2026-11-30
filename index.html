@@ -37,9 +37,10 @@ button:active{transform:scale(.99)}.row{display:flex;gap:9px;align-items:center}
 <header><h1>⛳ Golf Shot Tracker</h1><p>Registro de golpes · GPS en cancha</p></header>
 <section id="start" class="card">
 <h2>Nueva vuelta</h2>
-<label for="course">Nombre de la cancha</label><input id="course" placeholder="Ej. José Jurado" autocomplete="off">
+<label for="courseSelect">Cancha</label><select id="courseSelect"><option value="">Seleccioná una cancha</option><option value="José Jurado">José Jurado</option><option value="__other">Otra cancha</option></select><input id="courseOther" class="hidden" style="margin-top:8px" placeholder="Escribí el nombre de la cancha" autocomplete="off">
 <label for="tees">Estacas</label><input id="tees" placeholder="Ej. Amarillas" autocomplete="off">
 <button id="startBtn" style="margin-top:16px">Comenzar vuelta</button>
+<button id="resumeBtn" class="secondary hidden" style="margin-top:10px">Continuar vuelta anterior</button>
 </section>
 <section id="round" class="hidden">
 <div class="card">
@@ -119,13 +120,14 @@ function showRound(){ $("start").classList.add("hidden");$("history").classList.
 function drawHoles(){let host=$("holes");host.innerHTML="";for(let i=1;i<=18;i++){let b=document.createElement("button");b.className="hole"+(i===hole?" active":"");b.textContent=i;b.onclick=()=>{hole=i;drawHoles();drawShots();updateGpsDistances()};host.append(b)}$("shotHeading").textContent="Hoyo "+hole+" · Registrar golpe"}
 function drawShots(){let arr=current.shots.filter(s=>s.hole===hole);$("holeCount").textContent=arr.length+" golpes";let host=$("shotsList");host.innerHTML="";arr.forEach((s,idx)=>{let div=document.createElement("div");div.className="shot";div.innerHTML=`<div class="shot-top"><span>Golpe ${idx+1} · ${escapeHtml(s.club)}</span><span>${s.distance} ${escapeHtml(s.unit)}</span></div><div class="shot-detail">${escapeHtml(s.lie)}</div><button class="danger smallbtn" style="margin-top:10px" data-id="${s.id}">Eliminar</button>`;div.querySelector("button").onclick=()=>{if(confirm("¿Eliminar este golpe?")){current.shots=current.shots.filter(x=>x.id!==s.id);persist();drawShots()}};host.append(div)})}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("startBtn").onclick=()=>{let course=$("course").value.trim(),tees=$("tees").value.trim();if(!course||!tees){alert("Ingresá cancha y estacas para comenzar.");return}current={id:Date.now(),course,tees,date:new Date().toISOString(),shots:[]};data.push(current);localStorage.setItem("golfShotCurrentId",String(current.id));persist();hole=1;showRound()};
+$("courseSelect").onchange=()=>{$("courseOther").classList.toggle("hidden",$("courseSelect").value!=="__other");if($("courseSelect").value==="__other")$("courseOther").focus()};
+$("startBtn").onclick=()=>{let selected=$("courseSelect").value,course=selected==="__other"?$("courseOther").value.trim():selected,tees=$("tees").value.trim();if(!course||!tees){alert("Seleccioná la cancha e ingresá las estacas para comenzar.");return}current={id:Date.now(),course,tees,date:new Date().toISOString(),shots:[]};data.push(current);localStorage.setItem("golfShotCurrentId",String(current.id));persist();hole=1;showRound()};
 $("saveShot").onclick=()=>{let d=$("distance").value;if(d===""||Number(d)<0){alert("Ingresá una distancia válida.");return}current.shots.push({id:Date.now()+Math.random(),hole,distance:Number(d),unit:$("unit").value,lie:$("lie").value,club:$("club").value});persist();$("distance").value="";drawShots();$("distance").focus()};
 $("endBtn").onclick=()=>{if(confirm("¿Finalizar esta vuelta? Podrás exportar los golpes registrados.")){current.finished=true;persist();stopGps();localStorage.removeItem("golfShotCurrentId");current=null;$("round").classList.add("hidden");$("history").classList.remove("hidden");$("finishedText").textContent="Vuelta guardada en este dispositivo.";persist()}};
-$("newBtn").onclick=()=>{$("history").classList.add("hidden");$("start").classList.remove("hidden");$("course").value="";$("tees").value=""};
+$("newBtn").onclick=()=>{$("history").classList.add("hidden");$("start").classList.remove("hidden");$("courseSelect").value="";$("courseOther").value="";$("courseOther").classList.add("hidden");$("tees").value=""};
 function csv(){let rows=[["Fecha","Cancha","Estacas","Hoyo","Golpe","Distancia","Unidad","Lie","Palo"]];data.forEach(r=>r.shots.forEach((s,i)=>rows.push([new Date(r.date).toLocaleDateString(),r.course,r.tees,s.hole,i+1,s.distance,s.unit,s.lie,s.club])));let content=rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");let blob=new Blob(["\ufeff"+content],{type:"text/csv;charset=utf-8"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="golf_shots.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $("exportBtn").onclick=csv;$("historyExport").onclick=csv;
 if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
-let savedId=localStorage.getItem("golfShotCurrentId");if(savedId){current=data.find(r=>String(r.id)===savedId&&!r.finished);if(current)showRound()}
+let savedId=localStorage.getItem("golfShotCurrentId");let savedRound=savedId?data.find(r=>String(r.id)===savedId&&!r.finished):null;if(savedRound){$("resumeBtn").classList.remove("hidden");$("resumeBtn").textContent="Continuar vuelta: "+savedRound.course+" · "+savedRound.tees;$("resumeBtn").onclick=()=>{current=savedRound;hole=1;showRound()}}
 </script>
 </body></html>
