@@ -29,7 +29,7 @@ button:active{transform:scale(.99)}.row{display:flex;gap:9px;align-items:center}
 .shot-top{display:flex;justify-content:space-between;font-weight:700}.shot-detail{font-size:14px;color:var(--muted);margin-top:5px}
 .smallbtn{width:auto;padding:8px 11px;font-size:13px}.footer{font-size:12px;color:var(--muted);text-align:center;padding:12px}
 
-.gps-status{font-size:13px;color:var(--muted);margin:8px 0}.gps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.gps-distance{background:#edf4ef;border-radius:13px;padding:12px 6px;text-align:center}.gps-distance strong{display:block;font-size:25px;color:var(--green)}.gps-distance span{font-size:12px;color:var(--muted)}.gps-distance button{margin-top:8px;padding:9px 4px;font-size:12px}.gps-calibration{background:#f5f7f5;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:12px}.gps-calibration .row{margin-top:8px}.gps-calibration button{font-size:12px;padding:10px 5px}.gps-note{font-size:12px;line-height:1.45;color:var(--muted);margin-top:9px}
+.gps-status{font-size:13px;color:var(--muted);margin:8px 0}.gps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.gps-distance{background:#edf4ef;border-radius:13px;padding:12px 6px;text-align:center}.gps-distance strong{display:block;font-size:25px;color:var(--green)}.gps-distance span{font-size:12px;color:var(--muted)}.gps-distance button{margin-top:8px;padding:9px 4px;font-size:12px}.gps-note{font-size:12px;line-height:1.45;color:var(--muted);margin-top:9px}
 </style>
 </head>
 <body>
@@ -55,11 +55,7 @@ button:active{transform:scale(.99)}.row{display:flex;gap:9px;align-items:center}
 <div class="gps-distance"><span>Centro</span><strong id="gpsCenter">—</strong><span>yardas</span><button class="secondary" id="useCenter" disabled>Usar</button></div>
 <div class="gps-distance"><span>Fondo</span><strong id="gpsBack">—</strong><span>yardas</span><button class="secondary" id="useBack" disabled>Usar</button></div>
 </div>
-<div class="gps-calibration">
-<strong>Configurar green de este hoyo</strong>
-<div class="gps-note">Para obtener distancias fiables, guardá una coordenada estando en cada punto del green. Hacelo una vez por hoyo; queda guardado en este dispositivo.</div>
-<div class="row"><button class="secondary" id="markFront">Marcar frente</button><button class="secondary" id="markCenter">Marcar centro</button><button class="secondary" id="markBack">Marcar fondo</button></div>
-</div>
+<div class="gps-note">Coordenadas precargadas para los 18 hoyos de José Jurado. Las distancias se actualizan automáticamente mientras la ubicación esté activa.</div>
 <div class="gps-note" id="gpsAccuracy">La precisión depende del GPS del iPhone. No reemplaza un telémetro láser.</div>
 </div>
 <div class="card">
@@ -87,15 +83,15 @@ function persist(){localStorage.setItem("golfShotRounds",JSON.stringify(data))}
 
 const JURADO_KEY="jose-jurado-greens-v1";
 let gpsWatch=null,gpsPosition=null,gpsForeground=true;
-let juradoGreens=JSON.parse(localStorage.getItem(JURADO_KEY)||"{}");
-function saveGreens(){localStorage.setItem(JURADO_KEY,JSON.stringify(juradoGreens))}
+const juradoGreens={"1":{"front":{"lat":-34.68139722,"lon":-58.45983889},"center":{"lat":-34.68125556,"lon":-58.45982778},"back":{"lat":-34.68114167,"lon":-58.45985278}},"2":{"front":{"lat":-34.67803056,"lon":-58.46234167},"center":{"lat":-34.67785833,"lon":-58.46235},"back":{"lat":-34.67771667,"lon":-58.46231667}},"3":{"front":{"lat":-34.68129444,"lon":-58.46030278},"center":{"lat":-34.681425,"lon":-58.460275},"back":{"lat":-34.68154722,"lon":-58.46027222}},"4":{"front":{"lat":-34.67831111,"lon":-58.461025},"center":{"lat":-34.678175,"lon":-58.46108889},"back":{"lat":-34.67806111,"lon":-58.46116389}},"5":{"front":{"lat":-34.67728333,"lon":-58.46243056},"center":{"lat":-34.67717222,"lon":-58.46255833},"back":{"lat":-34.67708056,"lon":-58.46265833}},"6":{"front":{"lat":-34.67938333,"lon":-58.4588},"center":{"lat":-34.67947778,"lon":-58.45869167},"back":{"lat":-34.67956111,"lon":-58.45855556}},"7":{"front":{"lat":-34.67936389,"lon":-58.4595},"center":{"lat":-34.67925278,"lon":-58.4596},"back":{"lat":-34.679175,"lon":-58.45971389}},"8":{"front":{"lat":-34.68149722,"lon":-58.45800556},"center":{"lat":-34.68154444,"lon":-58.45790556},"back":{"lat":-34.68158333,"lon":-58.457825}},"9":{"front":{"lat":-34.68191944,"lon":-58.45554444},"center":{"lat":-34.68198611,"lon":-58.45539444},"back":{"lat":-34.68201111,"lon":-58.45524167}},"10":{"front":{"lat":-34.68010278,"lon":-58.45802222},"center":{"lat":-34.68004444,"lon":-58.458125},"back":{"lat":-34.67999444,"lon":-58.45823056}},"11":{"front":{"lat":-34.67664444,"lon":-58.46212222},"center":{"lat":-34.67658333,"lon":-58.46221944},"back":{"lat":-34.67655556,"lon":-58.46235}},"12":{"front":{"lat":-34.67673611,"lon":-58.46106944},"center":{"lat":-34.67680278,"lon":-58.46095833},"back":{"lat":-34.67687222,"lon":-58.46086111}},"13":{"front":{"lat":-34.67881389,"lon":-58.45805278},"center":{"lat":-34.67890556,"lon":-58.45796944},"back":{"lat":-34.67899167,"lon":-58.45789167}},"14":{"front":{"lat":-34.67661111,"lon":-58.45925},"center":{"lat":-34.67650833,"lon":-58.459275},"back":{"lat":-34.67641667,"lon":-58.45929722}},"15":{"front":{"lat":-34.67857222,"lon":-58.45714722},"center":{"lat":-34.67869722,"lon":-58.45718056},"back":{"lat":-34.67881389,"lon":-58.45723611}},"16":{"front":{"lat":-34.67699722,"lon":-58.4557},"center":{"lat":-34.67691667,"lon":-58.455625},"back":{"lat":-34.67684722,"lon":-58.45554444}},"17":{"front":{"lat":-34.67942222,"lon":-58.45730278},"center":{"lat":-34.679475,"lon":-58.45741944},"back":{"lat":-34.67955,"lon":-58.45745833}},"18":{"front":{"lat":-34.68106111,"lon":-58.45460556},"center":{"lat":-34.68110278,"lon":-58.45452222},"back":{"lat":-34.68115278,"lon":-58.45444722}}};
 function haversineYards(a,b){const R=6371000,toRad=v=>v*Math.PI/180;const dLat=toRad(b.lat-a.lat),dLon=toRad(b.lon-a.lon);const x=Math.sin(dLat/2)**2+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))*1.0936133}
 function courseIsJurado(){return /jose.?jurado|jos[eé].?jurado/i.test(current?.course||"")}
 function gpsStatus(t){$("gpsStatus").textContent=t}
 function updateGpsDistances(){
  const pts=juradoGreens[hole]||{};
  const names=["front","center","back"],ids=["gpsFront","gpsCenter","gpsBack"],btns=["useFront","useCenter","useBack"];
- names.forEach((n,i)=>{const p=pts[n];const out=$(ids[i]),btn=$(btns[i]);if(gpsPosition&&p){out.textContent=Math.round(haversineYards(gpsPosition,p));btn.disabled=false}else{out.textContent="—";btn.disabled=true}});
+ const accurate=!!gpsPosition&&gpsPosition.accuracy<=25;
+ names.forEach((n,i)=>{const p=pts[n];const out=$(ids[i]),btn=$(btns[i]);if(accurate&&p){out.textContent=Math.round(haversineYards(gpsPosition,p));btn.disabled=false}else{out.textContent="—";btn.disabled=true}});
 }
 function startGps(){
  if(!navigator.geolocation){gpsStatus("Este navegador no admite geolocalización.");return}
@@ -109,27 +105,17 @@ function startGps(){
  },err=>{gpsStatus(err.code===1?"Permiso de ubicación denegado. Habilitalo en Ajustes del iPhone.":"No se pudo obtener ubicación. Revisá GPS y permisos.");stopGps()}, {enableHighAccuracy:true,maximumAge:1000,timeout:15000});
 }
 function stopGps(){if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}}
-function markGreenPoint(which,label){
- if(!gpsPosition){alert("Primero activá el GPS y esperá una ubicación.");return}
- if(!courseIsJurado()){alert("Este calibrado está preparado para José Jurado. Iniciá la vuelta con ese nombre de cancha.");return}
- if(!juradoGreens[hole])juradoGreens[hole]={};
- juradoGreens[hole][which]={lat:gpsPosition.lat,lon:gpsPosition.lon};
- saveGreens();updateGpsDistances();gpsStatus(label+" del hoyo "+hole+" guardado.");
-}
 function useGpsDistance(which){
- const p=(juradoGreens[hole]||{})[which];if(!p||!gpsPosition)return;
+ const p=(juradoGreens[hole]||{})[which];if(!p||!gpsPosition||gpsPosition.accuracy>25){gpsStatus("Esperá una lectura GPS con precisión de 25 m o mejor.");return}
  $("distance").value=Math.round(haversineYards(gpsPosition,p));$("unit").value="yd";$("distance").focus();
 }
 $("gpsStart").onclick=startGps;
-$("markFront").onclick=()=>markGreenPoint("front","Frente");
-$("markCenter").onclick=()=>markGreenPoint("center","Centro");
-$("markBack").onclick=()=>markGreenPoint("back","Fondo");
 $("useFront").onclick=()=>useGpsDistance("front");
 $("useCenter").onclick=()=>useGpsDistance("center");
 $("useBack").onclick=()=>useGpsDistance("back");
-document.addEventListener("visibilitychange",()=>{if(document.hidden){gpsForeground=false;stopGps()}else if(current){gpsForeground=true;startGps()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){gpsForeground=false;stopGps()}else if(current&&courseIsJurado()){gpsForeground=true;startGps()}});
 
-function showRound(){ $("start").classList.add("hidden");$("history").classList.add("hidden");$("round").classList.remove("hidden");$("roundTitle").textContent=current.course;$("roundMeta").textContent=current.tees+" · "+new Date(current.date).toLocaleDateString();drawHoles();drawShots();updateGpsDistances()}
+function showRound(){ $("start").classList.add("hidden");$("history").classList.add("hidden");$("round").classList.remove("hidden");$("gpsCard").classList.toggle("hidden",!courseIsJurado());$("roundTitle").textContent=current.course;$("roundMeta").textContent=current.tees+" · "+new Date(current.date).toLocaleDateString();drawHoles();drawShots();updateGpsDistances();if(courseIsJurado())startGps()}
 function drawHoles(){let host=$("holes");host.innerHTML="";for(let i=1;i<=18;i++){let b=document.createElement("button");b.className="hole"+(i===hole?" active":"");b.textContent=i;b.onclick=()=>{hole=i;drawHoles();drawShots();updateGpsDistances()};host.append(b)}$("shotHeading").textContent="Hoyo "+hole+" · Registrar golpe"}
 function drawShots(){let arr=current.shots.filter(s=>s.hole===hole);$("holeCount").textContent=arr.length+" golpes";let host=$("shotsList");host.innerHTML="";arr.forEach((s,idx)=>{let div=document.createElement("div");div.className="shot";div.innerHTML=`<div class="shot-top"><span>Golpe ${idx+1} · ${escapeHtml(s.club)}</span><span>${s.distance} ${escapeHtml(s.unit)}</span></div><div class="shot-detail">${escapeHtml(s.lie)}</div><button class="danger smallbtn" style="margin-top:10px" data-id="${s.id}">Eliminar</button>`;div.querySelector("button").onclick=()=>{if(confirm("¿Eliminar este golpe?")){current.shots=current.shots.filter(x=>x.id!==s.id);persist();drawShots()}};host.append(div)})}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
