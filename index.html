@@ -46,6 +46,22 @@ button:active{transform:scale(.99)}.row{display:flex;gap:9px;align-items:center}
 <div class="row"><div><h2 id="roundTitle" style="margin-bottom:4px">Vuelta</h2><div class="meta" id="roundMeta"></div></div><button id="endBtn" class="secondary smallbtn">Finalizar</button></div>
 <label>Seleccionar hoyo</label><div class="holes" id="holes"></div>
 </div>
+<div class="card" id="gpsCard">
+<h2>Distancias GPS · José Jurado</h2>
+<div class="gps-status" id="gpsStatus">GPS apagado. Activá la ubicación para medir distancias.</div>
+<button id="gpsStart" class="secondary">Activar GPS</button>
+<div class="gps-grid">
+<div class="gps-distance"><span>Frente</span><strong id="gpsFront">—</strong><span>yardas</span><button class="secondary" id="useFront" disabled>Usar</button></div>
+<div class="gps-distance"><span>Centro</span><strong id="gpsCenter">—</strong><span>yardas</span><button class="secondary" id="useCenter" disabled>Usar</button></div>
+<div class="gps-distance"><span>Fondo</span><strong id="gpsBack">—</strong><span>yardas</span><button class="secondary" id="useBack" disabled>Usar</button></div>
+</div>
+<div class="gps-calibration">
+<strong>Configurar green de este hoyo</strong>
+<div class="gps-note">Para obtener distancias fiables, guardá una coordenada estando en cada punto del green. Hacelo una vez por hoyo; queda guardado en este dispositivo.</div>
+<div class="row"><button class="secondary" id="markFront">Marcar frente</button><button class="secondary" id="markCenter">Marcar centro</button><button class="secondary" id="markBack">Marcar fondo</button></div>
+</div>
+<div class="gps-note" id="gpsAccuracy">La precisión depende del GPS del iPhone. No reemplaza un telémetro láser.</div>
+</div>
 <div class="card">
 <h2 id="shotHeading">Registrar golpe</h2>
 <label for="distance">Distancia al hoyo / centro del green</label>
@@ -112,7 +128,8 @@ $("useFront").onclick=()=>useGpsDistance("front");
 $("useCenter").onclick=()=>useGpsDistance("center");
 $("useBack").onclick=()=>useGpsDistance("back");
 document.addEventListener("visibilitychange",()=>{if(document.hidden){gpsForeground=false;stopGps()}else if(current){gpsForeground=true;startGps()}});
-\nfunction showRound(){ $("start").classList.add("hidden");$("history").classList.add("hidden");$("round").classList.remove("hidden");$("roundTitle").textContent=current.course;$("roundMeta").textContent=current.tees+" · "+new Date(current.date).toLocaleDateString();drawHoles();drawShots();updateGpsDistances()}
+
+function showRound(){ $("start").classList.add("hidden");$("history").classList.add("hidden");$("round").classList.remove("hidden");$("roundTitle").textContent=current.course;$("roundMeta").textContent=current.tees+" · "+new Date(current.date).toLocaleDateString();drawHoles();drawShots();updateGpsDistances()}
 function drawHoles(){let host=$("holes");host.innerHTML="";for(let i=1;i<=18;i++){let b=document.createElement("button");b.className="hole"+(i===hole?" active":"");b.textContent=i;b.onclick=()=>{hole=i;drawHoles();drawShots();updateGpsDistances()};host.append(b)}$("shotHeading").textContent="Hoyo "+hole+" · Registrar golpe"}
 function drawShots(){let arr=current.shots.filter(s=>s.hole===hole);$("holeCount").textContent=arr.length+" golpes";let host=$("shotsList");host.innerHTML="";arr.forEach((s,idx)=>{let div=document.createElement("div");div.className="shot";div.innerHTML=`<div class="shot-top"><span>Golpe ${idx+1} · ${escapeHtml(s.club)}</span><span>${s.distance} ${escapeHtml(s.unit)}</span></div><div class="shot-detail">${escapeHtml(s.lie)}</div><button class="danger smallbtn" style="margin-top:10px" data-id="${s.id}">Eliminar</button>`;div.querySelector("button").onclick=()=>{if(confirm("¿Eliminar este golpe?")){current.shots=current.shots.filter(x=>x.id!==s.id);persist();drawShots()}};host.append(div)})}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
