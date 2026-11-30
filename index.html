@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123c2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Golf Shots">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Golf Shot Tracker</title>
+<style>
+:root{--green:#123c2b;--green2:#1e6346;--bg:#f3f6f3;--ink:#18241d;--muted:#64736a;--line:#dce5de;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:16px 16px 30px}
+header{background:var(--green);color:white;padding:22px 18px;border-radius:22px;margin-bottom:18px}
+header h1{margin:0;font-size:23px}header p{margin:6px 0 0;color:#d6e6dc;font-size:14px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 2px 8px #102c1b0a}
+h2{font-size:18px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;color:var(--ink)}
+button{border:0;border-radius:13px;padding:14px 16px;font:inherit;font-weight:700;background:var(--green);color:white;width:100%;cursor:pointer}
+button.secondary{background:#e8f0eb;color:var(--green)}button.danger{background:#f8e9e8;color:#9b2f29}
+button:active{transform:scale(.99)}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+.holes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.hole{padding:12px 0;background:#e8f0eb;color:var(--green);border-radius:12px;text-align:center;font-weight:700}
+.hole.active{background:var(--green);color:white}
+.hidden{display:none!important}.meta{font-size:13px;color:var(--muted)}.shot{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.shot-top{display:flex;justify-content:space-between;font-weight:700}.shot-detail{font-size:14px;color:var(--muted);margin-top:5px}
+.smallbtn{width:auto;padding:8px 11px;font-size:13px}.footer{font-size:12px;color:var(--muted);text-align:center;padding:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>⛳ Golf Shot Tracker</h1><p>Registro simple de golpes · Sin GPS</p></header>
+<section id="start" class="card">
+<h2>Nueva vuelta</h2>
+<label for="course">Nombre de la cancha</label><input id="course" placeholder="Ej. José Jurado" autocomplete="off">
+<label for="tees">Estacas</label><input id="tees" placeholder="Ej. Amarillas" autocomplete="off">
+<button id="startBtn" style="margin-top:16px">Comenzar vuelta</button>
+</section>
+<section id="round" class="hidden">
+<div class="card">
+<div class="row"><div><h2 id="roundTitle" style="margin-bottom:4px">Vuelta</h2><div class="meta" id="roundMeta"></div></div><button id="endBtn" class="secondary smallbtn">Finalizar</button></div>
+<label>Seleccionar hoyo</label><div class="holes" id="holes"></div>
+</div>
+<div class="card">
+<h2 id="shotHeading">Registrar golpe</h2>
+<label for="distance">Distancia al hoyo / centro del green</label>
+<div class="row"><input id="distance" type="number" min="0" step="any" placeholder="Distancia"><select id="unit"><option value="yd">Yardas</option><option value="ft">Pies</option><option value="steps">Pasos</option></select></div>
+<label for="lie">Lie</label><select id="lie">
+<option>Tee</option><option>Fairway</option><option>Rough</option><option>Deep Rough</option><option>Green</option><option>Sand</option><option>Recovery</option><option>Penalty</option>
+</select>
+<label for="club">Palo</label><select id="club"></select>
+<button id="saveShot" style="margin-top:16px">Guardar golpe</button>
+</div>
+<div class="card"><div class="row"><h2 style="margin:0">Golpes del hoyo</h2><span id="holeCount" class="meta" style="text-align:right"></span></div><div id="shotsList"></div></div>
+<div class="card"><button id="exportBtn" class="secondary">Exportar golpes a CSV</button></div>
+</section>
+<section id="history" class="card hidden"><h2>Vuelta finalizada</h2><p id="finishedText"></p><button id="newBtn">Nueva vuelta</button><button id="historyExport" class="secondary" style="margin-top:10px">Exportar CSV</button></section>
+<div class="footer">Los datos se guardan en este dispositivo. Exportá regularmente una copia CSV.</div>
+</div>
+<script>
+const clubs=["Driver","Madera 3","Madera 5","Madera 7","Híbrido 2","Híbrido 3","Híbrido 4","Híbrido 5","Híbrido 6","Hierro 4","Hierro 5","Hierro 6","Hierro 7","Hierro 8","Hierro 9","PW","AW","GW","52°","56°","60°","Putter","Otro"];
+const $=id=>document.getElementById(id);
+clubs.forEach(c=>{let o=document.createElement("option");o.textContent=c;$("club").append(o)});
+let data=JSON.parse(localStorage.getItem("golfShotRounds")||"[]"),current=null,hole=1;
+function persist(){localStorage.setItem("golfShotRounds",JSON.stringify(data))}
+function showRound(){ $("start").classList.add("hidden");$("history").classList.add("hidden");$("round").classList.remove("hidden");$("roundTitle").textContent=current.course;$("roundMeta").textContent=current.tees+" · "+new Date(current.date).toLocaleDateString();drawHoles();drawShots()}
+function drawHoles(){let host=$("holes");host.innerHTML="";for(let i=1;i<=18;i++){let b=document.createElement("button");b.className="hole"+(i===hole?" active":"");b.textContent=i;b.onclick=()=>{hole=i;drawHoles();drawShots()};host.append(b)}$("shotHeading").textContent="Hoyo "+hole+" · Registrar golpe"}
+function drawShots(){let arr=current.shots.filter(s=>s.hole===hole);$("holeCount").textContent=arr.length+" golpes";let host=$("shotsList");host.innerHTML="";arr.forEach((s,idx)=>{let div=document.createElement("div");div.className="shot";div.innerHTML=`<div class="shot-top"><span>Golpe ${idx+1} · ${escapeHtml(s.club)}</span><span>${s.distance} ${escapeHtml(s.unit)}</span></div><div class="shot-detail">${escapeHtml(s.lie)}</div><button class="danger smallbtn" style="margin-top:10px" data-id="${s.id}">Eliminar</button>`;div.querySelector("button").onclick=()=>{if(confirm("¿Eliminar este golpe?")){current.shots=current.shots.filter(x=>x.id!==s.id);persist();drawShots()}};host.append(div)})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("startBtn").onclick=()=>{let course=$("course").value.trim(),tees=$("tees").value.trim();if(!course||!tees){alert("Ingresá cancha y estacas para comenzar.");return}current={id:Date.now(),course,tees,date:new Date().toISOString(),shots:[]};data.push(current);localStorage.setItem("golfShotCurrentId",String(current.id));persist();hole=1;showRound()};
+$("saveShot").onclick=()=>{let d=$("distance").value;if(d===""||Number(d)<0){alert("Ingresá una distancia válida.");return}current.shots.push({id:Date.now()+Math.random(),hole,distance:Number(d),unit:$("unit").value,lie:$("lie").value,club:$("club").value});persist();$("distance").value="";drawShots();$("distance").focus()};
+$("endBtn").onclick=()=>{if(confirm("¿Finalizar esta vuelta? Podrás exportar los golpes registrados.")){current.finished=true;persist();localStorage.removeItem("golfShotCurrentId");current=null;$("round").classList.add("hidden");$("history").classList.remove("hidden");$("finishedText").textContent="Vuelta guardada en este dispositivo.";persist()}};
+$("newBtn").onclick=()=>{$("history").classList.add("hidden");$("start").classList.remove("hidden");$("course").value="";$("tees").value=""};
+function csv(){let rows=[["Fecha","Cancha","Estacas","Hoyo","Golpe","Distancia","Unidad","Lie","Palo"]];data.forEach(r=>r.shots.forEach((s,i)=>rows.push([new Date(r.date).toLocaleDateString(),r.course,r.tees,s.hole,i+1,s.distance,s.unit,s.lie,s.club])));let content=rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");let blob=new Blob(["\ufeff"+content],{type:"text/csv;charset=utf-8"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="golf_shots.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$("exportBtn").onclick=csv;$("historyExport").onclick=csv;
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+let savedId=localStorage.getItem("golfShotCurrentId");if(savedId){current=data.find(r=>String(r.id)===savedId&&!r.finished);if(current)showRound()}
+</script>
+</body></html>
