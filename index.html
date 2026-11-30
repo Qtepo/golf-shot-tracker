@@ -28,11 +28,13 @@ button:active{transform:scale(.99)}.row{display:flex;gap:9px;align-items:center}
 .hidden{display:none!important}.meta{font-size:13px;color:var(--muted)}.shot{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
 .shot-top{display:flex;justify-content:space-between;font-weight:700}.shot-detail{font-size:14px;color:var(--muted);margin-top:5px}
 .smallbtn{width:auto;padding:8px 11px;font-size:13px}.footer{font-size:12px;color:var(--muted);text-align:center;padding:12px}
+
+.gps-status{font-size:13px;color:var(--muted);margin:8px 0}.gps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.gps-distance{background:#edf4ef;border-radius:13px;padding:12px 6px;text-align:center}.gps-distance strong{display:block;font-size:25px;color:var(--green)}.gps-distance span{font-size:12px;color:var(--muted)}.gps-distance button{margin-top:8px;padding:9px 4px;font-size:12px}.gps-calibration{background:#f5f7f5;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:12px}.gps-calibration .row{margin-top:8px}.gps-calibration button{font-size:12px;padding:10px 5px}.gps-note{font-size:12px;line-height:1.45;color:var(--muted);margin-top:9px}
 </style>
 </head>
 <body>
 <div class="app">
-<header><h1>⛳ Golf Shot Tracker</h1><p>Registro simple de golpes · Sin GPS</p></header>
+<header><h1>⛳ Golf Shot Tracker</h1><p>Registro de golpes · GPS en cancha</p></header>
 <section id="start" class="card">
 <h2>Nueva vuelta</h2>
 <label for="course">Nombre de la cancha</label><input id="course" placeholder="Ej. José Jurado" autocomplete="off">
@@ -43,6 +45,22 @@ button:active{transform:scale(.99)}.row{display:flex;gap:9px;align-items:center}
 <div class="card">
 <div class="row"><div><h2 id="roundTitle" style="margin-bottom:4px">Vuelta</h2><div class="meta" id="roundMeta"></div></div><button id="endBtn" class="secondary smallbtn">Finalizar</button></div>
 <label>Seleccionar hoyo</label><div class="holes" id="holes"></div>
+</div>
+<div class="card" id="gpsCard">
+<h2>Distancias GPS · José Jurado</h2>
+<div class="gps-status" id="gpsStatus">GPS apagado. Activá la ubicación para medir distancias.</div>
+<button id="gpsStart" class="secondary">Activar GPS</button>
+<div class="gps-grid">
+<div class="gps-distance"><span>Frente</span><strong id="gpsFront">—</strong><span>yardas</span><button class="secondary" id="useFront" disabled>Usar</button></div>
+<div class="gps-distance"><span>Centro</span><strong id="gpsCenter">—</strong><span>yardas</span><button class="secondary" id="useCenter" disabled>Usar</button></div>
+<div class="gps-distance"><span>Fondo</span><strong id="gpsBack">—</strong><span>yardas</span><button class="secondary" id="useBack" disabled>Usar</button></div>
+</div>
+<div class="gps-calibration">
+<strong>Configurar green de este hoyo</strong>
+<div class="gps-note">Para obtener distancias fiables, guardá una coordenada estando en cada punto del green. Hacelo una vez por hoyo; queda guardado en este dispositivo.</div>
+<div class="row"><button class="secondary" id="markFront">Marcar frente</button><button class="secondary" id="markCenter">Marcar centro</button><button class="secondary" id="markBack">Marcar fondo</button></div>
+</div>
+<div class="gps-note" id="gpsAccuracy">La precisión depende del GPS del iPhone. No reemplaza un telémetro láser.</div>
 </div>
 <div class="card">
 <h2 id="shotHeading">Registrar golpe</h2>
@@ -66,13 +84,58 @@ const $=id=>document.getElementById(id);
 clubs.forEach(c=>{let o=document.createElement("option");o.textContent=c;$("club").append(o)});
 let data=JSON.parse(localStorage.getItem("golfShotRounds")||"[]"),current=null,hole=1;
 function persist(){localStorage.setItem("golfShotRounds",JSON.stringify(data))}
-function showRound(){ $("start").classList.add("hidden");$("history").classList.add("hidden");$("round").classList.remove("hidden");$("roundTitle").textContent=current.course;$("roundMeta").textContent=current.tees+" · "+new Date(current.date).toLocaleDateString();drawHoles();drawShots()}
-function drawHoles(){let host=$("holes");host.innerHTML="";for(let i=1;i<=18;i++){let b=document.createElement("button");b.className="hole"+(i===hole?" active":"");b.textContent=i;b.onclick=()=>{hole=i;drawHoles();drawShots()};host.append(b)}$("shotHeading").textContent="Hoyo "+hole+" · Registrar golpe"}
+
+const JURADO_KEY="jose-jurado-greens-v1";
+let gpsWatch=null,gpsPosition=null,gpsForeground=true;
+let juradoGreens=JSON.parse(localStorage.getItem(JURADO_KEY)||"{}");
+function saveGreens(){localStorage.setItem(JURADO_KEY,JSON.stringify(juradoGreens))}
+function haversineYards(a,b){const R=6371000,toRad=v=>v*Math.PI/180;const dLat=toRad(b.lat-a.lat),dLon=toRad(b.lon-a.lon);const x=Math.sin(dLat/2)**2+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))*1.0936133}
+function courseIsJurado(){return /jose.?jurado|jos[eé].?jurado/i.test(current?.course||"")}
+function gpsStatus(t){$("gpsStatus").textContent=t}
+function updateGpsDistances(){
+ const pts=juradoGreens[hole]||{};
+ const names=["front","center","back"],ids=["gpsFront","gpsCenter","gpsBack"],btns=["useFront","useCenter","useBack"];
+ names.forEach((n,i)=>{const p=pts[n];const out=$(ids[i]),btn=$(btns[i]);if(gpsPosition&&p){out.textContent=Math.round(haversineYards(gpsPosition,p));btn.disabled=false}else{out.textContent="—";btn.disabled=true}});
+}
+function startGps(){
+ if(!navigator.geolocation){gpsStatus("Este navegador no admite geolocalización.");return}
+ if(gpsWatch!==null)return;
+ gpsStatus("Buscando señal GPS…");
+ gpsWatch=navigator.geolocation.watchPosition(pos=>{
+  gpsPosition={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy};
+  gpsStatus("GPS activo · precisión aproximada ±"+Math.round(pos.coords.accuracy)+" m");
+  $("gpsAccuracy").textContent=pos.coords.accuracy>25?"Señal poco precisa. Esperá una mejor lectura antes de registrar.":"Precisión GPS estimada: buena para una referencia general; puede variar varios metros.";
+  updateGpsDistances();
+ },err=>{gpsStatus(err.code===1?"Permiso de ubicación denegado. Habilitalo en Ajustes del iPhone.":"No se pudo obtener ubicación. Revisá GPS y permisos.");stopGps()}, {enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+}
+function stopGps(){if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}}
+function markGreenPoint(which,label){
+ if(!gpsPosition){alert("Primero activá el GPS y esperá una ubicación.");return}
+ if(!courseIsJurado()){alert("Este calibrado está preparado para José Jurado. Iniciá la vuelta con ese nombre de cancha.");return}
+ if(!juradoGreens[hole])juradoGreens[hole]={};
+ juradoGreens[hole][which]={lat:gpsPosition.lat,lon:gpsPosition.lon};
+ saveGreens();updateGpsDistances();gpsStatus(label+" del hoyo "+hole+" guardado.");
+}
+function useGpsDistance(which){
+ const p=(juradoGreens[hole]||{})[which];if(!p||!gpsPosition)return;
+ $("distance").value=Math.round(haversineYards(gpsPosition,p));$("unit").value="yd";$("distance").focus();
+}
+$("gpsStart").onclick=startGps;
+$("markFront").onclick=()=>markGreenPoint("front","Frente");
+$("markCenter").onclick=()=>markGreenPoint("center","Centro");
+$("markBack").onclick=()=>markGreenPoint("back","Fondo");
+$("useFront").onclick=()=>useGpsDistance("front");
+$("useCenter").onclick=()=>useGpsDistance("center");
+$("useBack").onclick=()=>useGpsDistance("back");
+document.addEventListener("visibilitychange",()=>{if(document.hidden){gpsForeground=false;stopGps()}else if(current){gpsForeground=true;startGps()}});
+
+function showRound(){ $("start").classList.add("hidden");$("history").classList.add("hidden");$("round").classList.remove("hidden");$("roundTitle").textContent=current.course;$("roundMeta").textContent=current.tees+" · "+new Date(current.date).toLocaleDateString();drawHoles();drawShots();updateGpsDistances()}
+function drawHoles(){let host=$("holes");host.innerHTML="";for(let i=1;i<=18;i++){let b=document.createElement("button");b.className="hole"+(i===hole?" active":"");b.textContent=i;b.onclick=()=>{hole=i;drawHoles();drawShots();updateGpsDistances()};host.append(b)}$("shotHeading").textContent="Hoyo "+hole+" · Registrar golpe"}
 function drawShots(){let arr=current.shots.filter(s=>s.hole===hole);$("holeCount").textContent=arr.length+" golpes";let host=$("shotsList");host.innerHTML="";arr.forEach((s,idx)=>{let div=document.createElement("div");div.className="shot";div.innerHTML=`<div class="shot-top"><span>Golpe ${idx+1} · ${escapeHtml(s.club)}</span><span>${s.distance} ${escapeHtml(s.unit)}</span></div><div class="shot-detail">${escapeHtml(s.lie)}</div><button class="danger smallbtn" style="margin-top:10px" data-id="${s.id}">Eliminar</button>`;div.querySelector("button").onclick=()=>{if(confirm("¿Eliminar este golpe?")){current.shots=current.shots.filter(x=>x.id!==s.id);persist();drawShots()}};host.append(div)})}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("startBtn").onclick=()=>{let course=$("course").value.trim(),tees=$("tees").value.trim();if(!course||!tees){alert("Ingresá cancha y estacas para comenzar.");return}current={id:Date.now(),course,tees,date:new Date().toISOString(),shots:[]};data.push(current);localStorage.setItem("golfShotCurrentId",String(current.id));persist();hole=1;showRound()};
 $("saveShot").onclick=()=>{let d=$("distance").value;if(d===""||Number(d)<0){alert("Ingresá una distancia válida.");return}current.shots.push({id:Date.now()+Math.random(),hole,distance:Number(d),unit:$("unit").value,lie:$("lie").value,club:$("club").value});persist();$("distance").value="";drawShots();$("distance").focus()};
-$("endBtn").onclick=()=>{if(confirm("¿Finalizar esta vuelta? Podrás exportar los golpes registrados.")){current.finished=true;persist();localStorage.removeItem("golfShotCurrentId");current=null;$("round").classList.add("hidden");$("history").classList.remove("hidden");$("finishedText").textContent="Vuelta guardada en este dispositivo.";persist()}};
+$("endBtn").onclick=()=>{if(confirm("¿Finalizar esta vuelta? Podrás exportar los golpes registrados.")){current.finished=true;persist();stopGps();localStorage.removeItem("golfShotCurrentId");current=null;$("round").classList.add("hidden");$("history").classList.remove("hidden");$("finishedText").textContent="Vuelta guardada en este dispositivo.";persist()}};
 $("newBtn").onclick=()=>{$("history").classList.add("hidden");$("start").classList.remove("hidden");$("course").value="";$("tees").value=""};
 function csv(){let rows=[["Fecha","Cancha","Estacas","Hoyo","Golpe","Distancia","Unidad","Lie","Palo"]];data.forEach(r=>r.shots.forEach((s,i)=>rows.push([new Date(r.date).toLocaleDateString(),r.course,r.tees,s.hole,i+1,s.distance,s.unit,s.lie,s.club])));let content=rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");let blob=new Blob(["\ufeff"+content],{type:"text/csv;charset=utf-8"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="golf_shots.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $("exportBtn").onclick=csv;$("historyExport").onclick=csv;
