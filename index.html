@@ -198,7 +198,7 @@ function startVoiceShot(){
    const savedDistance=parsed.unit==="m"?Math.round(parsed.distance*1.0936133):parsed.distance;
    current.shots.push({id:Date.now()+Math.random(),hole,distance:savedDistance,unit:"yd",lie:parsed.lie,club:parsed.club});
     persist();$("distance").value="";drawShots();
-    $("voiceStatus").textContent="Golpe guardado: "+savedDistance+" yardas"+(parsed.unit==="m"?" (convertidas desde metros)":"")+", "+parsed.lie+", "+parsed.club+".");
+    $("voiceStatus").textContent="Golpe guardado: "+savedDistance+" yardas"+(parsed.unit==="m"?" (convertidas desde metros)":"")+", "+parsed.lie+", "+parsed.club+".";
   }else{
    if(parsed.distance!==null){$("distance").value=parsed.distance;$("unit").value=parsed.unit}
    if(parsed.lie)$("lie").value=parsed.lie;
