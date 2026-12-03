@@ -77,7 +77,7 @@ button:active{transform:scale(.99)}.row{display:flex;gap:9px;align-items:center}
 <div class="footer">Los datos se guardan en este dispositivo. Exportá regularmente una copia CSV.</div>
 </div>
 <script>
-const clubs=["Driver","Madera 3","Madera 5","Madera 7","Híbrido 2","Híbrido 3","Híbrido 4","Híbrido 5","Híbrido 6","Hierro 4","Hierro 5","Hierro 6","Hierro 7","Hierro 8","Hierro 9","PW","AW","GW","52°","56°","60°","Putter","Otro"];
+const clubs=["Driver","Madera","Híbrido 3","Hierro 5","Hierro 6","Hierro 7","Hierro 8","Hierro 9","Pitching Wedge","A Wedge","52°","56°","60°","Putter","Otro"];
 const $=id=>document.getElementById(id);
 clubs.forEach(c=>{let o=document.createElement("option");o.textContent=c;$("club").append(o)});
 let data=JSON.parse(localStorage.getItem("golfShotRounds")||"[]"),current=null,hole=1;
@@ -146,35 +146,27 @@ function parseVoiceShot(transcript){
   if(n!==null)distance=n;
  }
  const lies=[
-  ["Deep Rough",/\b(deep rough|rough profundo)\b/],
+  ["Deep Rough",/\b(deep rough|dip rough|rough profundo)\b/],
   ["Fairway",/\b(fairway|calle)\b/],
   ["Rough",/\brough\b/],
   ["Green",/\b(green|putting green|putt|putter)\b/],
-  ["Sand",/\b(sand|bunker|arena)\b/],
+  ["Sand",/\b(sand|san|bunker|arena)\b/],
   ["Recovery",/\b(recovery|recuperacion|escape)\b/],
   ["Penalty",/\b(penalty|penalidad|penal)\b/],
-  ["Tee",/\b(tee|salida)\b/]
+  ["Tee",/\b(tee|ti|salida)\b/]
  ];
  for(const [name,re] of lies){if(re.test(t)){lie=name;break}}
  const clubPatterns=[
-  ["Madera 3",/\b(madera 3|madera tres|3 wood|three wood)\b/],
-  ["Madera 5",/\b(madera 5|madera cinco|5 wood|five wood)\b/],
-  ["Madera 7",/\b(madera 7|madera siete|7 wood)\b/],
-  ["Híbrido 2",/\b(hibrido 2|hibrido dos)\b/],
+  ["Madera",/\bmadera\b/],
   ["Híbrido 3",/\b(hibrido 3|hibrido tres)\b/],
-  ["Híbrido 4",/\b(hibrido 4|hibrido cuatro)\b/],
-  ["Híbrido 5",/\b(hibrido 5|hibrido cinco)\b/],
-  ["Híbrido 6",/\b(hibrido 6|hibrido seis)\b/],
-  ["Hierro 4",/\b(hierro 4|hierro cuatro)\b/],
   ["Hierro 5",/\b(hierro 5|hierro cinco)\b/],
   ["Hierro 6",/\b(hierro 6|hierro seis)\b/],
   ["Hierro 7",/\b(hierro 7|hierro siete)\b/],
   ["Hierro 8",/\b(hierro 8|hierro ocho)\b/],
   ["Hierro 9",/\b(hierro 9|hierro nueve)\b/],
   ["Driver",/\b(driver|drive|madera 1)\b/],
-  ["PW",/\b(pw|pitching wedge)\b/],
-  ["AW",/\b(aw|approach wedge)\b/],
-  ["GW",/\b(gw|gap wedge)\b/],
+  ["Pitching Wedge",/\b(pw|pitching wedge)\b/],
+  ["A Wedge",/\b(aw|a wedge|approach wedge)\b/],
   ["52°",/\b(52|cincuenta y dos) grados?\b/],
   ["56°",/\b(56|cincuenta y seis) grados?\b/],
   ["60°",/\b(60|sesenta) grados?\b/],
