@@ -1,4 +1,4 @@
-name: Build Apple Watch app
+name: Build Apple Watch app and preview
 
 on:
   push:
@@ -17,11 +17,57 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Install XcodeGen
         run: brew install xcodegen
+
       - name: Generate Xcode project
         working-directory: watch
         run: xcodegen generate
+
+      - name: Select an available Apple Watch simulator
+        id: simulator
+        run: |
+          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          devices = [d for group in data["devices"].values() for d in group
+                     if "Apple Watch" in d["name"] and d["isAvailable"]]
+          if not devices:
+              raise SystemExit("No available Apple Watch simulator found")
+          print(devices[0]["udid"])
+          ')
+          echo "device_id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
+          echo "Using simulator: $DEVICE_ID"
+
       - name: Build watchOS simulator app
         working-directory: watch
-        run: xcodebuild -project GolfShotTrackerWatch.xcodeproj -scheme GolfShotTrackerWatch -sdk watchsimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+        run: |
+          xcodebuild \
+            -project GolfShotTrackerWatch.xcodeproj \
+            -scheme GolfShotTrackerWatch \
+            -destination "platform=watchOS Simulator,id=${{ steps.simulator.outputs.device_id }}" \
+            -derivedDataPath "$RUNNER_TEMP/GolfShotTrackerBuild" \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Boot simulator and capture app preview
+        run: |
+          DEVICE_ID="${{ steps.simulator.outputs.device_id }}"
+          xcrun simctl boot "$DEVICE_ID" || true
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          APP_PATH="$RUNNER_TEMP/GolfShotTrackerBuild/Build/Products/Debug-watchsimulator/GolfShotTrackerWatch.app"
+          test -d "$APP_PATH"
+          xcrun simctl install "$DEVICE_ID" "$APP_PATH"
+          xcrun simctl launch "$DEVICE_ID" com.qtepo.golfshottracker.watch
+          sleep 5
+          mkdir -p preview
+          xcrun simctl io "$DEVICE_ID" screenshot preview/apple-watch-preview.png
+
+      - name: Upload simulator preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: apple-watch-app-preview
+          path: preview/apple-watch-preview.png
+          if-no-files-found: error
+          retention-days: 14
