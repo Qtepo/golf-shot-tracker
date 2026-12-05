@@ -122,41 +122,38 @@ struct ContentView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 7) {
-                Text("GOLF SHOTS")
-                    .font(.system(.headline, design: .rounded))
-                    .padding(.top, 2)
-
-                HStack(spacing: 8) {
+            VStack(spacing: 5) {
+                HStack(spacing: 12) {
                     Button { hole = max(1, hole - 1) } label: {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 13, weight: .bold))
-                            .frame(width: 30, height: 30)
+                            .font(.system(size: 11, weight: .bold))
+                            .frame(width: 23, height: 23)
                     }
                     .buttonStyle(.bordered)
                     .disabled(hole == 1)
 
-                    Spacer(minLength: 0)
-                    Text("HOYO \(hole)")
-                        .font(.system(.title3, design: .rounded).weight(.bold))
+                    Text("\(hole)")
+                        .font(.system(size: 25, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                    Spacer(minLength: 0)
+                        .frame(minWidth: 28)
+                        .contentTransition(.numericText())
 
                     Button { hole = min(18, hole + 1) } label: {
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 13, weight: .bold))
-                            .frame(width: 30, height: 30)
+                            .font(.system(size: 11, weight: .bold))
+                            .frame(width: 23, height: 23)
                     }
                     .buttonStyle(.bordered)
                     .disabled(hole == 18)
                 }
+                .frame(maxWidth: .infinity)
 
                 HStack(spacing: 3) {
                     distanceTile("FRENTE", value: distances.0, prominent: false)
                     distanceTile("CENTRO", value: distances.1, prominent: true)
                     distanceTile("FONDO", value: distances.2, prominent: false)
                 }
-                .padding(.vertical, 2)
+                .padding(.vertical, 0)
 
                 Text(gps.message)
                     .font(.system(size: 10, weight: .medium))
@@ -219,7 +216,7 @@ struct ContentView: View {
     private func distanceTile(_ title: String, value: Int?, prominent: Bool) -> some View {
         VStack(spacing: 2) {
             Text(value.map { "\($0)" } ?? "—")
-                .font(.system(size: prominent ? 23 : 20, weight: .bold, design: .rounded))
+                .font(.system(size: prominent ? 18 : 16, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
@@ -229,7 +226,7 @@ struct ContentView: View {
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 5)
+        .padding(.vertical, 3)
         .background(prominent ? Color.green.opacity(0.18) : Color.gray.opacity(0.12))
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
