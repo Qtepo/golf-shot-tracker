@@ -148,12 +148,13 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: .infinity)
 
-                HStack(spacing: 3) {
-                    distanceTile("FRENTE", value: distances.0, prominent: false)
-                    distanceTile("CENTRO", value: distances.1, prominent: true)
-                    distanceTile("FONDO", value: distances.2, prominent: false)
+                VStack(spacing: 1) {
+                    distanceValue(distances.2, prominent: false)
+                    distanceValue(distances.1, prominent: true)
+                    distanceValue(distances.0, prominent: false)
                 }
-                .padding(.vertical, 0)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 1)
 
                 Text(gps.message)
                     .font(.system(size: 10, weight: .medium))
@@ -213,22 +214,16 @@ struct ContentView: View {
         }
     }
 
-    private func distanceTile(_ title: String, value: Int?, prominent: Bool) -> some View {
-        VStack(spacing: 2) {
-            Text(value.map { "\($0)" } ?? "—")
-                .font(.system(size: prominent ? 18 : 16, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-            Text(title)
-                .font(.system(size: 8, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 3)
-        .background(prominent ? Color.green.opacity(0.18) : Color.gray.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+    private func distanceValue(_ value: Int?, prominent: Bool) -> some View {
+        Text(value.map { "\($0)" } ?? "—")
+            .font(.system(size: prominent ? 18 : 15, weight: prominent ? .bold : .medium, design: .rounded))
+            .monospacedDigit()
+            .minimumScaleFactor(0.7)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 1)
+            .background(prominent ? Color.green.opacity(0.18) : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 5))
     }
 }
 
