@@ -107,7 +107,7 @@ struct ContentView: View {
     @State private var hole = 1
     @State private var selectedClub = "Driver"
     @State private var selectedLie = "Fairway"
-    @State private var shotDistanceYards = 150
+    @State private var shotDistanceInput = "150"
     @State private var shots: [SavedShot] = UserDefaults.standard.loadShots()
     @State private var showSaved = false
 
@@ -200,20 +200,23 @@ struct ContentView: View {
                 .background(Color.gray.opacity(0.18))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
-                Picker("Distancia · \(shotDistanceYards) yd", selection: $shotDistanceYards) {
-                    ForEach(Array(stride(from: 0, through: 350, by: 5)), id: \.self) { yards in
-                        Text("\(yards) yardas").tag(yards)
-                    }
+                HStack(spacing: 6) {
+                    Text("Distancia (yd)")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                    TextField("Yardas", text: $shotDistanceInput)
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .multilineTextAlignment(.trailing)
+                        .keyboardType(.numberPad)
+                        .frame(maxWidth: .infinity)
                 }
-                .pickerStyle(.navigationLink)
-                .font(.system(size: 12))
-                .padding(.horizontal, 5)
+                .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, minHeight: 29)
                 .background(Color.gray.opacity(0.18))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 Button {
-                    let shot = SavedShot(id: UUID(), hole: hole, club: selectedClub, lie: selectedLie, shotYards: shotDistanceYards, centerYards: distances.1, date: Date())
+                    let shot = SavedShot(id: UUID(), hole: hole, club: selectedClub, lie: selectedLie, shotYards: Int(shotDistanceInput) ?? 0, centerYards: distances.1, date: Date())
                     shots.append(shot)
                     UserDefaults.standard.saveShots(shots)
                     showSaved = true
@@ -225,6 +228,7 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.green)
                 .controlSize(.regular)
+                .disabled(Int(shotDistanceInput) == nil || (Int(shotDistanceInput) ?? -1) < 0 || (Int(shotDistanceInput) ?? 601) > 600)
 
                 HStack(spacing: 4) {
                     Text("\(shots.filter { $0.hole == hole }.count) golpes en este hoyo")
