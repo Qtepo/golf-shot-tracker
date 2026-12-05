@@ -174,24 +174,17 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
 
-                Menu {
+                Picker("Palo", selection: $selectedClub) {
                     ForEach(clubs, id: \.self) { club in
-                        Button(club) { selectedClub = club }
+                        Text(club).tag(club)
                     }
-                } label: {
-                    HStack {
-                        Text("Palo")
-                        Spacer()
-                        Text(selectedClub).bold()
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 10, weight: .bold))
-                    }
-                    .font(.system(size: 12))
-                    .padding(.horizontal, 9)
-                    .frame(maxWidth: .infinity, minHeight: 29)
-                    .background(Color.gray.opacity(0.22))
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
+                .pickerStyle(.navigationLink)
+                .font(.system(size: 12))
+                .padding(.horizontal, 5)
+                .frame(maxWidth: .infinity, minHeight: 29)
+                .background(Color.gray.opacity(0.18))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 Button {
                     let shot = SavedShot(id: UUID(), hole: hole, club: selectedClub, centerYards: distances.1, date: Date())
