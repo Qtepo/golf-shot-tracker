@@ -1,0 +1,27 @@
+name: Build Apple Watch app
+
+on:
+  push:
+    paths:
+      - "watch/**"
+      - ".github/workflows/watch-build.yml"
+  pull_request:
+    paths:
+      - "watch/**"
+      - ".github/workflows/watch-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build-watch-simulator:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: watch
+        run: xcodegen generate
+      - name: Build watchOS simulator app
+        working-directory: watch
+        run: xcodebuild -project GolfShotTrackerWatch.xcodeproj -scheme GolfShotTrackerWatch -sdk watchsimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
