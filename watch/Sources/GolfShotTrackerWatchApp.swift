@@ -178,21 +178,24 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 1)
 
-                Text(gps.message)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-
                 Button {
                     gps.start()
                 } label: {
                     Label("Activar GPS", systemImage: "location.fill")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 10, weight: .semibold))
                         .frame(maxWidth: .infinity)
+                        .frame(height: 20)
                 }
                 .buttonStyle(.borderedProminent)
-                .controlSize(.small)
+                .controlSize(.mini)
+                
+
+                Text(gps.message)
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.bottom, 8)
             }
             .padding(.horizontal, 5)
             .padding(.bottom, 5)
