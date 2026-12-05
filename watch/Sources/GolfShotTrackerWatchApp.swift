@@ -207,7 +207,6 @@ struct ContentView: View {
                     TextField("Yardas", text: $shotDistanceInput)
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                         .multilineTextAlignment(.trailing)
-                        .keyboardType(.numberPad)
                         .frame(maxWidth: .infinity)
                 }
                 .padding(.horizontal, 8)
