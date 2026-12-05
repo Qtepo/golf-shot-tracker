@@ -53,16 +53,27 @@ jobs:
 
       - name: Boot simulator and capture app preview
         run: |
+          set -euo pipefail
           DEVICE_ID="${{ steps.simulator.outputs.device_id }}"
           xcrun simctl boot "$DEVICE_ID" || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
-          APP_PATH="$RUNNER_TEMP/GolfShotTrackerBuild/Build/Products/Debug-watchsimulator/GolfShotTrackerWatch.app"
-          test -d "$APP_PATH"
+
+          PRODUCTS_DIR="$RUNNER_TEMP/GolfShotTrackerBuild/Build/Products/Debug-watchsimulator"
+          APP_PATH="$(find "$PRODUCTS_DIR" -maxdepth 1 -type d -name "*.app" -print -quit)"
+          if [ -z "$APP_PATH" ]; then
+            echo "No .app bundle found in $PRODUCTS_DIR"
+            ls -la "$PRODUCTS_DIR"
+            exit 1
+          fi
+          echo "Installing app bundle: $APP_PATH"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist")
           xcrun simctl install "$DEVICE_ID" "$APP_PATH"
-          xcrun simctl launch "$DEVICE_ID" com.qtepo.golfshottracker.watch
-          sleep 5
+          xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID"
+          sleep 8
           mkdir -p preview
           xcrun simctl io "$DEVICE_ID" screenshot preview/apple-watch-preview.png
+          test -s preview/apple-watch-preview.png
 
       - name: Upload simulator preview
         uses: actions/upload-artifact@v4
