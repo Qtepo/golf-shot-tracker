@@ -96,6 +96,8 @@ private struct SavedShot: Codable, Identifiable {
     let id: UUID
     let hole: Int
     let club: String
+    let lie: String?
+    let shotYards: Int?
     let centerYards: Int?
     let date: Date
 }
@@ -104,6 +106,8 @@ struct ContentView: View {
     @StateObject private var gps = GPSManager()
     @State private var hole = 1
     @State private var selectedClub = "Driver"
+    @State private var selectedLie = "Fairway"
+    @State private var shotDistanceYards = 150
     @State private var shots: [SavedShot] = UserDefaults.standard.loadShots()
     @State private var showSaved = false
 
@@ -172,7 +176,7 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
 
-                Picker("Palo", selection: $selectedClub) {
+                Picker("Palo · \(selectedClub)", selection: $selectedClub) {
                     ForEach(clubs, id: \.self) { club in
                         Text(club).tag(club)
                     }
@@ -184,8 +188,32 @@ struct ContentView: View {
                 .background(Color.gray.opacity(0.18))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
+                Picker("Lie · \(selectedLie)", selection: $selectedLie) {
+                    ForEach(["Salida", "Fairway", "Rough", "Rough profundo", "Green", "Bunker", "Recuperación", "Penalidad"], id: \.self) { lie in
+                        Text(lie).tag(lie)
+                    }
+                }
+                .pickerStyle(.navigationLink)
+                .font(.system(size: 12))
+                .padding(.horizontal, 5)
+                .frame(maxWidth: .infinity, minHeight: 29)
+                .background(Color.gray.opacity(0.18))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                Picker("Distancia · \(shotDistanceYards) yd", selection: $shotDistanceYards) {
+                    ForEach(Array(stride(from: 0, through: 350, by: 5)), id: \.self) { yards in
+                        Text("\(yards) yardas").tag(yards)
+                    }
+                }
+                .pickerStyle(.navigationLink)
+                .font(.system(size: 12))
+                .padding(.horizontal, 5)
+                .frame(maxWidth: .infinity, minHeight: 29)
+                .background(Color.gray.opacity(0.18))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+
                 Button {
-                    let shot = SavedShot(id: UUID(), hole: hole, club: selectedClub, centerYards: distances.1, date: Date())
+                    let shot = SavedShot(id: UUID(), hole: hole, club: selectedClub, lie: selectedLie, shotYards: shotDistanceYards, centerYards: distances.1, date: Date())
                     shots.append(shot)
                     UserDefaults.standard.saveShots(shots)
                     showSaved = true
