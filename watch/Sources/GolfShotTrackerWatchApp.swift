@@ -122,7 +122,7 @@ struct ContentView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 5) {
+            VStack(spacing: 3) {
                 HStack(spacing: 12) {
                     Button { hole = max(1, hole - 1) } label: {
                         Image(systemName: "chevron.left")
