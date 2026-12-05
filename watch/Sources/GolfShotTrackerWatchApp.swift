@@ -113,7 +113,7 @@ struct ContentView: View {
     @State private var shots: [SavedShot] = UserDefaults.standard.loadShots()
     @State private var showSaved = false
     @State private var showDistanceKeypad = false
-    @State private var page = 0
+    @State private var page = ProcessInfo.processInfo.arguments.contains("--preview-shot-entry") ? 1 : 0
 
     private let clubs = ["Driver", "Madera", "Híbrido 3", "Hierro 5", "Hierro 6", "Hierro 7", "Hierro 8", "Hierro 9", "Pitching Wedge", "A Wedge", "52°", "56°", "60°", "Putter", "Otro"]
     private let lies = ["Salida", "Fairway", "Rough", "Rough profundo", "Green", "Bunker", "Recuperación", "Penalidad"]
