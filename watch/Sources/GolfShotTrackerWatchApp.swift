@@ -238,12 +238,17 @@ struct ContentView: View {
                 }
                 .buttonStyle(.plain)
 
-                Picker("Unidad", selection: $selectedUnit) {
+                Picker("Unidad · \\(selectedUnit)", selection: $selectedUnit) {
                     Text("Yardas").tag("Yardas")
                     Text("Pies").tag("Pies")
                     Text("Pasos").tag("Pasos")
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.navigationLink)
+                .font(.system(size: 12))
+                .padding(.horizontal, 5)
+                .frame(maxWidth: .infinity, minHeight: 29)
+                .background(Color.gray.opacity(0.18))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 Picker("Palo · \(selectedClub)", selection: $selectedClub) {
                     ForEach(clubs, id: \.self) { club in
