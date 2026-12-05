@@ -122,54 +122,123 @@ struct ContentView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 10) {
-                Text("GOLF SHOTS").font(.headline)
-                HStack {
-                    Button { hole = max(1, hole - 1) } label: { Image(systemName: "chevron.left") }
-                    Spacer()
-                    Text("Hoyo \(hole)").font(.title3).bold()
-                    Spacer()
-                    Button { hole = min(18, hole + 1) } label: { Image(systemName: "chevron.right") }
+            VStack(spacing: 7) {
+                Text("GOLF SHOTS")
+                    .font(.system(.headline, design: .rounded))
+                    .padding(.top, 2)
+
+                HStack(spacing: 8) {
+                    Button { hole = max(1, hole - 1) } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 13, weight: .bold))
+                            .frame(width: 30, height: 30)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(hole == 1)
+
+                    Spacer(minLength: 0)
+                    Text("HOYO \(hole)")
+                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .monospacedDigit()
+                    Spacer(minLength: 0)
+
+                    Button { hole = min(18, hole + 1) } label: {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .bold))
+                            .frame(width: 30, height: 30)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(hole == 18)
                 }
-                VStack(spacing: 5) {
-                    distanceRow("Frente", value: distances.0)
-                    distanceRow("Centro", value: distances.1)
-                    distanceRow("Fondo", value: distances.2)
+
+                HStack(spacing: 3) {
+                    distanceTile("FRENTE", value: distances.0, prominent: false)
+                    distanceTile("CENTRO", value: distances.1, prominent: true)
+                    distanceTile("FONDO", value: distances.2, prominent: false)
                 }
-                Text(gps.message).font(.caption2).foregroundStyle(.secondary)
-                Button("Activar GPS") { gps.start() }.buttonStyle(.borderedProminent)
-                Divider()
-                Picker("Palo", selection: $selectedClub) {
-                    ForEach(clubs, id: \.self) { Text($0) }
+                .padding(.vertical, 2)
+
+                Text(gps.message)
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+
+                Button {
+                    gps.start()
+                } label: {
+                    Label("Activar GPS", systemImage: "location.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                        .frame(maxWidth: .infinity)
                 }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+
+                Menu {
+                    ForEach(clubs, id: \.self) { club in
+                        Button(club) { selectedClub = club }
+                    }
+                } label: {
+                    HStack {
+                        Text("Palo")
+                        Spacer()
+                        Text(selectedClub).bold()
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 10, weight: .bold))
+                    }
+                    .font(.system(size: 12))
+                    .padding(.horizontal, 9)
+                    .frame(maxWidth: .infinity, minHeight: 29)
+                    .background(Color.gray.opacity(0.22))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+
                 Button {
                     let shot = SavedShot(id: UUID(), hole: hole, club: selectedClub, centerYards: distances.1, date: Date())
                     shots.append(shot)
                     UserDefaults.standard.saveShots(shots)
                     showSaved = true
                 } label: {
-                    Label("Registrar golpe", systemImage: "plus.circle.fill")
+                    Label("REGISTRAR GOLPE", systemImage: "plus.circle.fill")
+                        .font(.system(size: 12, weight: .bold))
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                Text("\(shots.filter { $0.hole == hole }.count) golpes en este hoyo")
-                    .font(.caption2).foregroundStyle(.secondary)
-                if showSaved {
-                    Text("Golpe guardado").font(.caption2).foregroundStyle(.green)
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+                .controlSize(.regular)
+
+                HStack(spacing: 4) {
+                    Text("\(shots.filter { $0.hole == hole }.count) golpes en este hoyo")
+                    if showSaved {
+                        Text("· Guardado")
+                            .foregroundStyle(.green)
+                    }
                 }
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
             }
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 5)
+            .padding(.bottom, 5)
         }
     }
 
-    @ViewBuilder
-    private func distanceRow(_ title: String, value: Int?) -> some View {
-        HStack {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Spacer()
-            Text(value.map { "\($0) yd" } ?? "—")
-                .font(.system(.title3, design: .rounded).weight(.semibold))
+    private func distanceTile(_ title: String, value: Int?, prominent: Bool) -> some View {
+        VStack(spacing: 2) {
+            Text(value.map { "\($0)" } ?? "—")
+                .font(.system(size: prominent ? 23 : 20, weight: .bold, design: .rounded))
                 .monospacedDigit()
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+            Text(title)
+                .font(.system(size: 8, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 5)
+        .background(prominent ? Color.green.opacity(0.18) : Color.gray.opacity(0.12))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 }
 
