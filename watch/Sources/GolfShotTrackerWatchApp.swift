@@ -98,6 +98,7 @@ private struct SavedShot: Codable, Identifiable {
     let club: String
     let lie: String?
     let shotYards: Int?
+    let unit: String?
     let centerYards: Int?
     let date: Date
 }
@@ -106,12 +107,16 @@ struct ContentView: View {
     @StateObject private var gps = GPSManager()
     @State private var hole = 1
     @State private var selectedClub = "Driver"
-    @State private var selectedLie = "Fairway"
-    @State private var shotDistanceInput = "150"
+    @State private var selectedLie = "Salida"
+    @State private var shotDistanceInput = ""
+    @State private var selectedUnit = "Yardas"
     @State private var shots: [SavedShot] = UserDefaults.standard.loadShots()
     @State private var showSaved = false
+    @State private var showDistanceKeypad = false
+    @State private var page = 0
 
     private let clubs = ["Driver", "Madera", "Híbrido 3", "Hierro 5", "Hierro 6", "Hierro 7", "Hierro 8", "Hierro 9", "Pitching Wedge", "A Wedge", "52°", "56°", "60°", "Putter", "Otro"]
+    private let lies = ["Salida", "Fairway", "Rough", "Rough profundo", "Green", "Bunker", "Recuperación", "Penalidad"]
 
     private var distances: (Int?, Int?, Int?) {
         guard let position = gps.location, let green = juradoGreens[hole],
@@ -125,6 +130,19 @@ struct ContentView: View {
     }
 
     var body: some View {
+        TabView(selection: $page) {
+            gpsPage
+                .tag(0)
+            shotEntryPage
+                .tag(1)
+        }
+        .tabViewStyle(.page(indexDisplayMode: .automatic))
+        .sheet(isPresented: $showDistanceKeypad) {
+            distanceKeypad
+        }
+    }
+
+    private var gpsPage: some View {
         ScrollView {
             VStack(spacing: 3) {
                 HStack(spacing: 12) {
@@ -175,6 +193,57 @@ struct ContentView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
+            }
+            .padding(.horizontal, 5)
+            .padding(.bottom, 5)
+        }
+    }
+
+    private var shotEntryPage: some View {
+        ScrollView {
+            VStack(spacing: 5) {
+                HStack {
+                    Text("REGISTRAR GOLPE")
+                        .font(.system(size: 12, weight: .bold))
+                    Spacer()
+                    Text("Hoyo \(hole)")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
+
+                Button {
+                    showDistanceKeypad = true
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Distancia")
+                                .font(.system(size: 10))
+                                .foregroundStyle(.secondary)
+                            Text(shotDistanceInput.isEmpty ? "Ingresar distancia" : shotDistanceInput)
+                                .font(.system(size: 17, weight: .bold, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundStyle(.primary)
+                        }
+                        Spacer()
+                        Text(unitAbbreviation)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                        Image(systemName: "keyboard")
+                            .font(.system(size: 13, weight: .semibold))
+                    }
+                    .padding(.horizontal, 9)
+                    .frame(maxWidth: .infinity, minHeight: 42)
+                    .background(Color.gray.opacity(0.18))
+                    .clipShape(RoundedRectangle(cornerRadius: 9))
+                }
+                .buttonStyle(.plain)
+
+                Picker("Unidad", selection: $selectedUnit) {
+                    Text("Yardas").tag("Yardas")
+                    Text("Pies").tag("Pies")
+                    Text("Pasos").tag("Pasos")
+                }
+                .pickerStyle(.segmented)
 
                 Picker("Palo · \(selectedClub)", selection: $selectedClub) {
                     ForEach(clubs, id: \.self) { club in
@@ -189,7 +258,7 @@ struct ContentView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 Picker("Lie · \(selectedLie)", selection: $selectedLie) {
-                    ForEach(["Salida", "Fairway", "Rough", "Rough profundo", "Green", "Bunker", "Recuperación", "Penalidad"], id: \.self) { lie in
+                    ForEach(lies, id: \.self) { lie in
                         Text(lie).tag(lie)
                     }
                 }
@@ -200,34 +269,32 @@ struct ContentView: View {
                 .background(Color.gray.opacity(0.18))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
-                HStack(spacing: 6) {
-                    Text("Distancia (yd)")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                    TextField("Yardas", text: $shotDistanceInput)
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: .infinity)
-                }
-                .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity, minHeight: 29)
-                .background(Color.gray.opacity(0.18))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-
                 Button {
-                    let shot = SavedShot(id: UUID(), hole: hole, club: selectedClub, lie: selectedLie, shotYards: Int(shotDistanceInput) ?? 0, centerYards: distances.1, date: Date())
+                    guard let value = Int(shotDistanceInput), value > 0, value <= 9999 else { return }
+                    let shot = SavedShot(
+                        id: UUID(),
+                        hole: hole,
+                        club: selectedClub,
+                        lie: selectedLie,
+                        shotYards: value,
+                        unit: selectedUnit,
+                        centerYards: distances.1,
+                        date: Date()
+                    )
                     shots.append(shot)
                     UserDefaults.standard.saveShots(shots)
+                    shotDistanceInput = ""
+                    selectedLie = "Fairway"
                     showSaved = true
                 } label: {
-                    Label("REGISTRAR GOLPE", systemImage: "plus.circle.fill")
+                    Label("GUARDAR GOLPE", systemImage: "checkmark.circle.fill")
                         .font(.system(size: 12, weight: .bold))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.green)
                 .controlSize(.regular)
-                .disabled(Int(shotDistanceInput) == nil || (Int(shotDistanceInput) ?? -1) < 0 || (Int(shotDistanceInput) ?? 601) > 600)
+                .disabled((Int(shotDistanceInput) ?? 0) <= 0 || (Int(shotDistanceInput) ?? 10000) > 9999)
 
                 HStack(spacing: 4) {
                     Text("\(shots.filter { $0.hole == hole }.count) golpes en este hoyo")
@@ -242,6 +309,69 @@ struct ContentView: View {
             }
             .padding(.horizontal, 5)
             .padding(.bottom, 5)
+        }
+    }
+
+    private var distanceKeypad: some View {
+        VStack(spacing: 8) {
+            Text("DISTANCIA · \(unitAbbreviation)")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+
+            Text(shotDistanceInput.isEmpty ? "—" : shotDistanceInput)
+                .font(.system(size: 25, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 2)
+
+            VStack(spacing: 6) {
+                keypadRow(["1", "2", "3"])
+                keypadRow(["4", "5", "6"])
+                keypadRow(["7", "8", "9"])
+                HStack(spacing: 6) {
+                    keypadButton("⌫") {
+                        if !shotDistanceInput.isEmpty { shotDistanceInput.removeLast() }
+                    }
+                    keypadButton("0") { appendDigit("0") }
+                    keypadButton("✓", prominent: true) { showDistanceKeypad = false }
+                }
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+    }
+
+    private func keypadRow(_ digits: [String]) -> some View {
+        HStack(spacing: 6) {
+            ForEach(digits, id: \.self) { digit in
+                keypadButton(digit) { appendDigit(digit) }
+            }
+        }
+    }
+
+    private func keypadButton(_ title: String, prominent: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                .frame(maxWidth: .infinity, minHeight: 31)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(prominent ? .green : .gray.opacity(0.35))
+    }
+
+    private func appendDigit(_ digit: String) {
+        guard shotDistanceInput.count < 4 else { return }
+        let candidate = shotDistanceInput + digit
+        if let value = Int(candidate), value <= 9999 {
+            shotDistanceInput = candidate
+        }
+    }
+
+    private var unitAbbreviation: String {
+        switch selectedUnit {
+        case "Pies": return "pies"
+        case "Pasos": return "pasos"
+        default: return "yd"
         }
     }
 
