@@ -1,0 +1,22 @@
+name: GolfShotTrackerWatch
+options:
+  bundleIdPrefix: com.qtepo
+  deploymentTarget:
+    watchOS: "9.0"
+  createIntermediateGroups: true
+
+targets:
+  GolfShotTrackerWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.qtepo.golfshottracker.watch
+        PRODUCT_NAME: Golf Shot Tracker
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "4"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Usamos tu ubicación para calcular las distancias al green."
+        CODE_SIGNING_ALLOWED: NO
