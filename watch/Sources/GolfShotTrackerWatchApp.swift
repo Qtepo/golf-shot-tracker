@@ -28,7 +28,7 @@ private let juradoGreens: [Int: GreenPoint] = [
     9: .init(front: .init(latitude: -34.68191944, longitude: -58.45554444), center: .init(latitude: -34.68198611, longitude: -58.45539444), back: .init(latitude: -34.68201111, longitude: -58.45524167)),
     10: .init(front: .init(latitude: -34.68010278, longitude: -58.45802222), center: .init(latitude: -34.68004444, longitude: -58.458125), back: .init(latitude: -34.67999444, longitude: -58.45823056)),
     11: .init(front: .init(latitude: -34.67664444, longitude: -58.46212222), center: .init(latitude: -34.67658333, longitude: -58.46221944), back: .init(latitude: -34.67655556, longitude: -58.46235)),
-    12: .init(front: .init(latitude: -34.67673611, longitude: -34.46106944), center: .init(latitude: -34.67680278, longitude: -58.46095833), back: .init(latitude: -34.67687222, longitude: -58.46086111)),
+    12: .init(front: .init(latitude: -34.67673611, longitude: -58.46106944), center: .init(latitude: -34.67680278, longitude: -58.46095833), back: .init(latitude: -34.67687222, longitude: -58.46086111)),
     13: .init(front: .init(latitude: -34.67881389, longitude: -58.45805278), center: .init(latitude: -34.67890556, longitude: -58.45796944), back: .init(latitude: -34.67899167, longitude: -58.45789167)),
     14: .init(front: .init(latitude: -34.67661111, longitude: -58.45925), center: .init(latitude: -34.67650833, longitude: -58.459275), back: .init(latitude: -34.67641667, longitude: -58.45929722)),
     15: .init(front: .init(latitude: -34.67857222, longitude: -58.45714722), center: .init(latitude: -34.67869722, longitude: -58.45718056), back: .init(latitude: -34.67881389, longitude: -58.45723611)),
