@@ -69,16 +69,21 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist")
           xcrun simctl install "$DEVICE_ID" "$APP_PATH"
+          mkdir -p preview
           xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID"
           sleep 8
-          mkdir -p preview
-          xcrun simctl io "$DEVICE_ID" screenshot preview/apple-watch-preview.png
-          test -s preview/apple-watch-preview.png
+          xcrun simctl io "$DEVICE_ID" screenshot preview/01-gps-screen.png
+          xcrun simctl terminate "$DEVICE_ID" "$BUNDLE_ID"
+          xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID" --preview-shot-entry
+          sleep 5
+          xcrun simctl io "$DEVICE_ID" screenshot preview/02-shot-entry-screen.png
+          test -s preview/01-gps-screen.png
+          test -s preview/02-shot-entry-screen.png
 
       - name: Upload simulator preview
         uses: actions/upload-artifact@v4
         with:
           name: apple-watch-app-preview
-          path: preview/apple-watch-preview.png
+          path: preview/*.png
           if-no-files-found: error
           retention-days: 14
