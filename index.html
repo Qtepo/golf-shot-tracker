@@ -29,7 +29,7 @@ button:active{transform:scale(.99)}.row{display:flex;gap:9px;align-items:center}
 .shot-top{display:flex;justify-content:space-between;font-weight:700}.shot-detail{font-size:14px;color:var(--muted);margin-top:5px}
 .smallbtn{width:auto;padding:8px 11px;font-size:13px}.footer{font-size:12px;color:var(--muted);text-align:center;padding:12px}
 
-.gps-status{font-size:13px;color:var(--muted);margin:8px 0}.gps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.gps-distance{background:#edf4ef;border-radius:13px;padding:12px 6px;text-align:center}.gps-distance strong{display:block;font-size:25px;color:var(--green)}.gps-distance span{font-size:12px;color:var(--muted)}.gps-distance button{margin-top:8px;padding:9px 4px;font-size:12px}.gps-note{font-size:12px;line-height:1.45;color:var(--muted);margin-top:9px}.voice-btn{display:flex;align-items:center;justify-content:center;gap:9px;margin:4px 0 12px;background:#1e6346}.voice-status{font-size:13px;color:var(--muted);margin:8px 0;min-height:18px}
+.gps-status{font-size:13px;color:var(--muted);margin:8px 0}.gps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.gps-distance{background:#edf4ef;border-radius:13px;padding:12px 6px;text-align:center}.gps-distance strong{display:block;font-size:25px;color:var(--green)}.gps-distance span{font-size:12px;color:var(--muted)}.gps-distance button{margin-top:8px;padding:9px 4px;font-size:12px}.gps-note{font-size:12px;line-height:1.45;color:var(--muted);margin-top:9px}
 </style>
 </head>
 <body>
@@ -61,7 +61,6 @@ button:active{transform:scale(.99)}.row{display:flex;gap:9px;align-items:center}
 </div>
 <div class="card">
 <h2 id="shotHeading">Registrar golpe</h2>
-<button id="voiceShot" class="voice-btn" type="button">🎙️ Dictar golpe completo</button><div id="voiceStatus" class="voice-status" aria-live="polite">Ejemplo: «150 yardas, rough, hierro 7».</div>
 <label for="distance">Distancia al hoyo / centro del green</label>
 <div class="row"><input id="distance" type="number" min="0" step="any" placeholder="Distancia"><select id="unit"><option value="yd">Yardas</option><option value="ft">Pies</option><option value="steps">Pasos</option></select></div>
 <label for="lie">Lie</label><select id="lie">
@@ -123,88 +122,6 @@ function drawShots(){let arr=current.shots.filter(s=>s.hole===hole);$("holeCount
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("courseSelect").onchange=()=>{$("courseOther").classList.toggle("hidden",$("courseSelect").value!=="__other");if($("courseSelect").value==="__other")$("courseOther").focus()};
 $("startBtn").onclick=()=>{let selected=$("courseSelect").value,course=selected==="__other"?$("courseOther").value.trim():selected,tees=$("tees").value.trim();if(!course||!tees){alert("Seleccioná la cancha e ingresá las estacas para comenzar.");return}current={id:Date.now(),course,tees,date:new Date().toISOString(),shots:[]};data.push(current);localStorage.setItem("golfShotCurrentId",String(current.id));persist();hole=1;showRound()};
-
-function normalizeVoiceText(s){
- return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,;:!?]/g," ").replace(/\s+/g," ").trim();
-}
-function parseSpanishNumber(text){
- const t=normalizeVoiceText(text);
- const direct=t.match(/\b\d+(?:[.,]\d+)?\b/);
- if(direct)return Number(direct[0].replace(",","."));
- const units={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
- const words=t.split(" ");let total=0,part=0,found=false;
- for(const w of words){if(units[w]!==undefined){part+=units[w];found=true}else if(w==="y"){}else if(w==="mil"){total+=(part||1)*1000;part=0;found=true}else if(found)break}
- return found?total+part:null;
-}
-function parseVoiceShot(transcript){
- const t=normalizeVoiceText(transcript);
- let distance=null, unit="yd", lie=null, club=null;
- const distanceMatch=t.match(/(\d+(?:[.,]\d+)?|[a-z]+(?:\s+y\s+[a-z]+)?)\s*(yardas?|yards?|metros?|m)\b/);
- if(distanceMatch){distance=parseSpanishNumber(distanceMatch[1]);if(/^m/.test(distanceMatch[2]))unit="m"}
- if(distance===null){
-  const n=parseSpanishNumber(t);
-  if(n!==null)distance=n;
- }
- const lies=[
-  ["Deep Rough",/\b(deep rough|dip rough|rough profundo)\b/],
-  ["Fairway",/\b(fairway|calle)\b/],
-  ["Rough",/\brough\b/],
-  ["Green",/\b(green|putting green|putt|putter)\b/],
-  ["Sand",/\b(sand|san|bunker|arena)\b/],
-  ["Recovery",/\b(recovery|recuperacion|escape)\b/],
-  ["Penalty",/\b(penalty|penalidad|penal)\b/],
-  ["Tee",/\b(tee|ti|salida)\b/]
- ];
- for(const [name,re] of lies){if(re.test(t)){lie=name;break}}
- const clubPatterns=[
-  ["Madera",/\bmadera\b/],
-  ["Híbrido 3",/\b(hibrido 3|hibrido tres)\b/],
-  ["Hierro 5",/\b(hierro 5|hierro cinco)\b/],
-  ["Hierro 6",/\b(hierro 6|hierro seis)\b/],
-  ["Hierro 7",/\b(hierro 7|hierro siete)\b/],
-  ["Hierro 8",/\b(hierro 8|hierro ocho)\b/],
-  ["Hierro 9",/\b(hierro 9|hierro nueve)\b/],
-  ["Driver",/\b(driver|drive|madera 1)\b/],
-  ["Pitching Wedge",/\b(pw|pitching wedge)\b/],
-  ["A Wedge",/\b(aw|a wedge|approach wedge)\b/],
-  ["52°",/\b(52|cincuenta y dos) grados?\b/],
-  ["56°",/\b(56|cincuenta y seis) grados?\b/],
-  ["60°",/\b(60|sesenta) grados?\b/],
-  ["Putter",/\b(putter|putt)\b/]
- ];
- for(const [name,re] of clubPatterns){if(re.test(t)){club=name;break}}
- if(!club && /\b(sand wedge|sand)\b/.test(t))club="56°";
- return {distance,unit,lie,club};
-}
-function startVoiceShot(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){$("voiceStatus").textContent="El dictado por voz no está disponible en este navegador. Podés registrar el golpe manualmente.";return}
- const btn=$("voiceShot");btn.disabled=true;$("voiceStatus").textContent="Escuchando… Decí distancia, lie y palo.";
- const recognition=new SpeechRecognition();
- recognition.lang="es-AR";recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;
- recognition.onresult=e=>{
-  const transcript=e.results[0][0].transcript;
-  const parsed=parseVoiceShot(transcript);
-  if(parsed.distance!==null && parsed.distance>=0 && parsed.lie && parsed.club){
-   $("distance").value=parsed.distance;$("unit").value=parsed.unit;$("lie").value=parsed.lie;$("club").value=parsed.club;
-   const savedDistance=parsed.unit==="m"?Math.round(parsed.distance*1.0936133):parsed.distance;
-   current.shots.push({id:Date.now()+Math.random(),hole,distance:savedDistance,unit:"yd",lie:parsed.lie,club:parsed.club});
-    persist();$("distance").value="";drawShots();
-    $("voiceStatus").textContent="Golpe guardado: "+savedDistance+" yardas"+(parsed.unit==="m"?" (convertidas desde metros)":"")+", "+parsed.lie+", "+parsed.club+".";
-  }else{
-   if(parsed.distance!==null){$("distance").value=parsed.distance;$("unit").value=parsed.unit}
-   if(parsed.lie)$("lie").value=parsed.lie;
-   if(parsed.club)$("club").value=parsed.club;
-   const missing=[];if(parsed.distance===null)missing.push("distancia");if(!parsed.lie)missing.push("lie");if(!parsed.club)missing.push("palo");
-   $("voiceStatus").textContent="Escuché: «"+transcript+"». Falta identificar "+missing.join(", ")+". Revisá los campos y guardá manualmente.";
-  }
- };
- recognition.onerror=e=>{$("voiceStatus").textContent=e.error==="not-allowed"?"No hay permiso para usar el micrófono. Habilitalo en Ajustes del iPhone.":"No pude reconocer el dictado. Probá otra vez o cargá el golpe manualmente."};
- recognition.onend=()=>{btn.disabled=false};
- try{recognition.start()}catch(e){btn.disabled=false;$("voiceStatus").textContent="No pude iniciar el micrófono. Probá nuevamente."}
-}
-$("voiceShot").onclick=startVoiceShot;
-
 $("saveShot").onclick=()=>{let d=$("distance").value;if(d===""||Number(d)<0){alert("Ingresá una distancia válida.");return}current.shots.push({id:Date.now()+Math.random(),hole,distance:Number(d),unit:$("unit").value,lie:$("lie").value,club:$("club").value});persist();$("distance").value="";drawShots();$("distance").focus()};
 $("endBtn").onclick=()=>{if(confirm("¿Finalizar esta vuelta? Podrás exportar los golpes registrados.")){current.finished=true;persist();stopGps();localStorage.removeItem("golfShotCurrentId");current=null;$("round").classList.add("hidden");$("history").classList.remove("hidden");$("finishedText").textContent="Vuelta guardada en este dispositivo.";persist()}};
 $("newBtn").onclick=()=>{$("history").classList.add("hidden");$("start").classList.remove("hidden");$("courseSelect").value="";$("courseOther").value="";$("courseOther").classList.add("hidden");$("tees").value=""};
