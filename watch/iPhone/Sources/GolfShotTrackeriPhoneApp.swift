@@ -17,6 +17,28 @@ final class ShotInbox: NSObject, ObservableObject, WCSessionDelegate {
     @Published private(set) var connectionText = "Preparando conexión con Apple Watch…"
     private let storageKey = "receivedWatchShotsV1"
 
+    var csvExport: String {
+        var rows = ["fecha,hoyo,palo,lie,distancia,unidad,centro_green_yd"]
+        let formatter = ISO8601DateFormatter()
+        for shot in shots.sorted(by: { $0.date < $1.date }) {
+            let fields = [
+                formatter.string(from: shot.date),
+                String(shot.hole),
+                shot.club,
+                shot.lie,
+                String(shot.distance),
+                shot.unit,
+                shot.centerYards >= 0 ? String(shot.centerYards) : ""
+            ]
+            let escaped = fields.map { value -> String in
+                let safe = value.replacingOccurrences(of: "\"", with: "\"\"")
+                return "\"\\(safe)\""
+            }
+            rows.append(escaped.joined(separator: ","))
+        }
+        return rows.joined(separator: "\\n")
+    }
+
     override init() {
         super.init()
         if let data = UserDefaults.standard.data(forKey: storageKey),
@@ -113,6 +135,15 @@ struct ShotInboxView: View {
                 }
             }
             .navigationTitle("Golf Shot Tracker")
+            .toolbar {
+                if !inbox.shots.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        ShareLink(item: inbox.csvExport) {
+                            Label("Exportar CSV", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
             .safeAreaInset(edge: .top) {
                 Text(inbox.connectionText)
                     .font(.caption).foregroundStyle(.secondary)
