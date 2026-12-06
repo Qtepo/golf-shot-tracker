@@ -62,6 +62,32 @@ jobs:
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO build
 
+      - name: Verify Watch app is embedded in iPhone companion
+        run: |
+          set -euo pipefail
+          PRODUCTS_DIR="$RUNNER_TEMP/GolfShotTrackeriPhoneBuild/Build/Products/Debug-iphonesimulator"
+          IPHONE_APP="$(find "$PRODUCTS_DIR" -maxdepth 1 -type d -name "GolfShotTrackeriPhone.app" -print -quit)"
+          if [ -z "$IPHONE_APP" ]; then
+            echo "ERROR: GolfShotTrackeriPhone.app not found in $PRODUCTS_DIR"
+            ls -la "$PRODUCTS_DIR"
+            exit 1
+          fi
+          echo "iPhone app bundle: $IPHONE_APP"
+          WATCH_DIR="$IPHONE_APP/Watch"
+          if [ ! -d "$WATCH_DIR" ]; then
+            echo "ERROR: embedded Watch directory not found: $WATCH_DIR"
+            find "$IPHONE_APP" -maxdepth 3 -print
+            exit 1
+          fi
+          WATCH_APP="$(find "$WATCH_DIR" -maxdepth 1 -type d -name "*.app" -print -quit)"
+          if [ -z "$WATCH_APP" ]; then
+            echo "ERROR: no .app bundle found inside $WATCH_DIR"
+            find "$WATCH_DIR" -maxdepth 3 -print
+            exit 1
+          fi
+          echo "SUCCESS: embedded Watch app found: $WATCH_APP"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$WATCH_APP/Info.plist"
+
       - name: Boot simulator and capture app preview
         run: |
           set -euo pipefail
