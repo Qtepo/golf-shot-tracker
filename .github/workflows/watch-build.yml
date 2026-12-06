@@ -66,9 +66,9 @@ jobs:
         run: |
           set -euo pipefail
           PRODUCTS_DIR="$RUNNER_TEMP/GolfShotTrackeriPhoneBuild/Build/Products/Debug-iphonesimulator"
-          IPHONE_APP="$(find "$PRODUCTS_DIR" -maxdepth 1 -type d -name "GolfShotTrackeriPhone.app" -print -quit)"
+          IPHONE_APP="$(find "$PRODUCTS_DIR" -maxdepth 1 -type d -name "*.app" -print -quit)"
           if [ -z "$IPHONE_APP" ]; then
-            echo "ERROR: GolfShotTrackeriPhone.app not found in $PRODUCTS_DIR"
+            echo "ERROR: iPhone .app bundle not found in $PRODUCTS_DIR"
             ls -la "$PRODUCTS_DIR"
             exit 1
           fi
