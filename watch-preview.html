@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golf Shot Tracker · Vista previa Watch</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#101512;color:#f4f6f4;display:grid;place-items:center;padding:22px}
+main{width:min(100%,440px);text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+.sub{font-size:12px;color:#aab4ad;margin:0 0 20px}
+.watch{width:220px;height:270px;margin:0 auto;background:#050706;border:8px solid #303632;border-radius:48px;padding:17px 13px;box-shadow:0 15px 40px #0009;position:relative;overflow:hidden}
+.screen{height:100%;display:flex;flex-direction:column;gap:8px;text-align:left}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700}
+.hole{display:flex;align-items:center;justify-content:center;gap:15px;margin:0 auto}
+.hole button{width:25px;height:25px;border:1px solid #59625c;border-radius:50%;background:#222a25;color:white;font-size:14px}
+.hole strong{font-size:25px}
+.distance{width:100%;background:#1c2820;border:0;border-radius:8px;color:white;padding:8px;text-align:left}
+.distance small{display:block;color:#aeb8b0;font-size:9px}
+.distance strong{display:block;font-size:15px;margin-top:3px}
+.selectors{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sel{border:0;border-radius:8px;background:#29322c;color:white;min-width:0;padding:6px 4px}
+.sel small{display:block;color:#aeb8b0;font-size:9px}
+.sel b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.sel.lie{grid-column:1/-1}
+.save{border:0;border-radius:18px;background:#248a48;color:white;font-size:10px;font-weight:800;padding:9px}
+.count{text-align:center;color:#9eaaa1;font-size:9px}
+.hint{font-size:12px;color:#c1cbc4;line-height:1.45;margin:18px auto 0;max-width:320px}
+.sheet{position:absolute;inset:0;background:#111713;padding:15px 12px 12px;display:none;flex-direction:column;border-radius:38px;z-index:2}
+.sheet.open{display:flex}
+.sheethead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #364139;padding:2px 0 9px;margin-bottom:5px}
+.sheethead strong{font-size:13px}
+.close{border:0;background:#29332c;color:#fff;border-radius:15px;padding:5px 9px}
+.options{overflow:auto;display:flex;flex-direction:column;gap:2px}
+.option{border:0;background:transparent;color:#f3f5f3;text-align:left;padding:8px 7px;border-radius:7px;font-size:12px;display:flex;justify-content:space-between}
+.option:active,.option:hover{background:#26372b}
+.check{color:#58d17d}
+.note{margin-top:15px;color:#87938a;font-size:10px}
+@media(min-width:600px){.watch{transform:scale(1.08);margin:10px auto 18px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Vista previa · Apple Watch</h1>
+<p class="sub">Probá los selectores de la pantalla de registro</p>
+<div class="watch" aria-label="Simulación visual de Apple Watch">
+<div class="screen">
+<div class="top"><span>REGISTRAR GOLPE</span><span>Hoyo 1</span></div>
+<button class="distance" id="distance"><small>Distancia</small><strong id="distanceValue">Ingresar distancia　 yd</strong></button>
+<div class="selectors">
+<button class="sel" data-selector="unit"><small>Unidad</small><b id="unitValue">Yardas　⌄</b></button>
+<button class="sel" data-selector="club"><small>Palo</small><b id="clubValue">Driver　⌄</b></button>
+<button class="sel lie" data-selector="lie"><small>Lie</small><b id="lieValue">Salida　⌄</b></button>
+</div>
+<button class="save" id="save">✓ GUARDAR GOLPE</button>
+<div class="count" id="count">0 golpes en este hoyo</div>
+</div>
+<div class="sheet" id="sheet">
+<div class="sheethead"><strong id="sheetTitle">Palo</strong><button class="close" id="close">Cerrar</button></div>
+<div class="options" id="options"></div>
+</div>
+</div>
+<p class="hint">Tocá <b>Unidad</b>, <b>Palo</b> o <b>Lie</b> para abrir su lista. Elegí una opción y vas a ver cómo queda aplicada en la pantalla.</p>
+<div class="note">Prototipo interactivo de navegación · No es la app nativa instalada en el reloj.</div>
+</main>
+<script>
+const data={
+ unit:{title:"Unidad",items:["Yardas","Pies","Pasos"],value:"Yardas"},
+ club:{title:"Palo",items:["Driver","Madera","Híbrido 3","Hierro 5","Hierro 6","Hierro 7","Hierro 8","Hierro 9","Pitching Wedge","A Wedge","52°","56°","60°","Putter","Otro"],value:"Driver"},
+ lie:{title:"Lie",items:["Salida","Fairway","Rough","Rough profundo","Green","Bunker","Recuperación","Penalidad"],value:"Salida"}
+};
+let active=null, shots=0, distance="";
+const sheet=document.getElementById("sheet"), options=document.getElementById("options");
+function openSelector(key){
+ active=key; const item=data[key]; document.getElementById("sheetTitle").textContent=item.title; options.innerHTML="";
+ item.items.forEach(value=>{const b=document.createElement("button");b.className="option";b.innerHTML='<span></span><span class="check"></span>';b.firstChild.textContent=value;b.lastChild.textContent=value===item.value?"✓":"";b.onclick=()=>{item.value=value;document.getElementById(key+"Value").textContent=value+"　⌄";closeSheet()};options.appendChild(b)});
+ sheet.classList.add("open");
+}
+function closeSheet(){sheet.classList.remove("open");active=null}
+document.querySelectorAll("[data-selector]").forEach(b=>b.addEventListener("click",()=>openSelector(b.dataset.selector)));
+document.getElementById("close").onclick=closeSheet;
+document.getElementById("distance").onclick=()=>{const v=prompt("Ingresá la distancia");if(v!==null&&/^\d{1,4}$/.test(v)){distance=v;document.getElementById("distanceValue").textContent=v+"　"+(data.unit.value==="Yardas"?"yd":data.unit.value.toLowerCase())}};
+document.getElementById("save").onclick=()=>{if(!distance){alert("Primero ingresá una distancia.");return}shots++;document.getElementById("count").textContent=shots+" golpes en este hoyo · Guardado";distance="";document.getElementById("distanceValue").textContent="Ingresar distancia　yd"};
+</script>
+</body>
+</html>
