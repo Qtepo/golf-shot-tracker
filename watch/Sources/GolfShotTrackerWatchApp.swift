@@ -107,7 +107,7 @@ private enum ShotSelector: String, Identifiable {
     }
 }
 
-private struct SavedShot: Codable, Identifiable {
+struct SavedShot: Codable, Identifiable {
     let id: UUID
     let hole: Int
     let club: String
