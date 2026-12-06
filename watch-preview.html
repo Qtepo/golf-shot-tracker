@@ -31,7 +31,6 @@ h1{font-size:19px;margin:0 0 6px}
 .sel small{display:block;color:#aeb8b0;font-size:9px}
 .sel b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .sel.lie{grid-column:1/-1}
-.count{text-align:center;color:#9eaaa1;font-size:8px;line-height:1.25;padding-bottom:2px;white-space:normal}
 .hint{font-size:12px;color:#c1cbc4;line-height:1.45;margin:18px auto 0;max-width:320px}
 .sheet{position:absolute;inset:0;background:#111713;padding:15px 12px 12px;display:none;flex-direction:column;border-radius:38px;z-index:2}
 .sheet.open{display:flex}
@@ -75,7 +74,7 @@ h1{font-size:19px;margin:0 0 6px}
       <button class="sel lie" data-selector="lie"><small>Lie</small><b id="lieValue">Salida　⌄</b></button>
     </div>
     <button class="primary" id="save">✓ GUARDAR GOLPE</button>
-    <div class="count" id="count">0 golpes en este hoyo</div>
+    <div id="savedStatus" style="text-align:center;color:#58d17d;font-size:9px;min-height:10px"></div>
   </section>
 
   <div class="sheet" id="sheet">
@@ -97,11 +96,9 @@ let hole=1,active=null,distance="";
 let shots=[];
 try{shots=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(!Array.isArray(shots))shots=[]}catch(e){shots=[]}
 const sheet=document.getElementById("sheet"),options=document.getElementById("options");
-function countForHole(){return shots.filter(s=>s.hole===hole).length}
 function updateHole(){
  document.getElementById("gpsHole").textContent=hole;
  document.getElementById("entryHole").textContent="HOYO "+hole;
- document.getElementById("count").textContent=countForHole()+" golpes en este hoyo";
 }
 function showScreen(which){
  const gps=which==="gps";
@@ -141,6 +138,7 @@ document.getElementById("save").onclick=()=>{
  shots.push({hole,distance:Number(distance),unit:data.unit.value,club:data.club.value,lie:data.lie.value,date:new Date().toISOString()});
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(shots))}catch(e){}
  distance="";resetDistance();updateHole();
+ document.getElementById("savedStatus").textContent="Guardado";
 };
 updateHole();showScreen("gps");
 </script>
