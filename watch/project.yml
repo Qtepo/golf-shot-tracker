@@ -13,7 +13,7 @@ targets:
       - path: Sources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.qtepo.golfshottracker.watch
+        PRODUCT_BUNDLE_IDENTIFIER: com.qtepo.golfshottracker.iphone.watch
         PRODUCT_NAME: Golf Shot Tracker
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "4"
