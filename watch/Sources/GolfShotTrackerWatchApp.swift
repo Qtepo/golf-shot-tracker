@@ -242,23 +242,11 @@ struct ContentView: View {
                 .buttonStyle(.plain)
 
                 HStack(spacing: 5) {
-                    compactMenu(title: "Unidad", value: selectedUnit, width: 88) {
-                        ForEach(["Yardas", "Pies", "Pasos"], id: \.self) { unit in
-                            Button(unit) { selectedUnit = unit }
-                        }
-                    }
-                    compactMenu(title: "Palo", value: selectedClub, width: 142) {
-                        ForEach(clubs, id: \.self) { club in
-                            Button(club) { selectedClub = club }
-                        }
-                    }
+                    compactSelector(title: "Unidad", options: ["Yardas", "Pies", "Pasos"], selection: $selectedUnit, width: 88)
+                    compactSelector(title: "Palo", options: clubs, selection: $selectedClub, width: 142)
                 }
 
-                compactMenu(title: "Lie", value: selectedLie, width: nil) {
-                    ForEach(lies, id: \.self) { lie in
-                        Button(lie) { selectedLie = lie }
-                    }
-                }
+                compactSelector(title: "Lie", options: lies, selection: $selectedLie, width: nil)
 
                 Button {
                     guard let value = Int(shotDistanceInput), value > 0, value <= 9999 else { return }
@@ -303,18 +291,26 @@ struct ContentView: View {
         }
     }
 
-    private func compactMenu<Content: View>(title: String, value: String, width: CGFloat?, @ViewBuilder content: () -> Content) -> some View {
-        Menu {
-            content()
+    private func compactSelector(title: String, options: [String], selection: Binding<String>, width: CGFloat?) -> some View {
+        Button {
+            guard let currentIndex = options.firstIndex(of: selection.wrappedValue) else {
+                selection.wrappedValue = options.first ?? ""
+                return
+            }
+            selection.wrappedValue = options[(currentIndex + 1) % options.count]
         } label: {
             VStack(spacing: 1) {
                 Text(title)
                     .font(.system(size: 9, weight: .medium))
                     .foregroundStyle(.secondary)
-                Text(value)
-                    .font(.system(size: 11, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                HStack(spacing: 3) {
+                    Text(selection.wrappedValue)
+                        .font(.system(size: 11, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 8, weight: .bold))
+                }
             }
             .frame(maxWidth: width == nil ? .infinity : nil)
             .frame(width: width, height: 32)
