@@ -12,11 +12,17 @@ main{width:min(100%,440px);text-align:center}
 h1{font-size:19px;margin:0 0 6px}
 .sub{font-size:12px;color:#aab4ad;margin:0 0 20px}
 .watch{width:220px;height:270px;margin:0 auto;background:#050706;border:8px solid #303632;border-radius:48px;padding:17px 13px 10px;box-shadow:0 15px 40px #0009;position:relative;overflow:hidden}
-.screen{height:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
+.screen{height:100%;display:flex;flex-direction:column;gap:7px;text-align:left}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700}
 .hole{display:flex;align-items:center;justify-content:center;gap:15px;margin:0 auto}
 .hole button{width:25px;height:25px;border:1px solid #59625c;border-radius:50%;background:#222a25;color:white;font-size:14px}
 .hole strong{font-size:25px}
+.distances{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px auto 0}
+.distances strong{font-size:20px;line-height:1.05}
+.distances span{font-size:9px;color:#aeb8b0}
+.gpsstatus{text-align:center;color:#9eaaa1;font-size:8px;margin-top:auto}
+.primary{border:0;border-radius:18px;background:#248a48;color:white;font-size:10px;font-weight:800;padding:9px}
+.secondary{border:1px solid #46534a;border-radius:18px;background:#1c2820;color:#e9f0eb;font-size:9px;padding:7px}
 .distance{width:100%;background:#1c2820;border:0;border-radius:8px;color:white;padding:8px;text-align:left}
 .distance small{display:block;color:#aeb8b0;font-size:9px}
 .distance strong{display:block;font-size:15px;margin-top:3px}
@@ -25,7 +31,6 @@ h1{font-size:19px;margin:0 0 6px}
 .sel small{display:block;color:#aeb8b0;font-size:9px}
 .sel b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .sel.lie{grid-column:1/-1}
-.save{border:0;border-radius:18px;background:#248a48;color:white;font-size:10px;font-weight:800;padding:9px}
 .count{text-align:center;color:#9eaaa1;font-size:8px;line-height:1.25;padding-bottom:2px;white-space:normal}
 .hint{font-size:12px;color:#c1cbc4;line-height:1.45;margin:18px auto 0;max-width:320px}
 .sheet{position:absolute;inset:0;background:#111713;padding:15px 12px 12px;display:none;flex-direction:column;border-radius:38px;z-index:2}
@@ -38,31 +43,47 @@ h1{font-size:19px;margin:0 0 6px}
 .option:active,.option:hover{background:#26372b}
 .check{color:#58d17d}
 .note{margin-top:15px;color:#87938a;font-size:10px}
+.hidden{display:none!important}
 @media(min-width:600px){.watch{transform:scale(1.08);margin:10px auto 18px}}
 </style>
 </head>
 <body>
 <main>
 <h1>Vista previa · Apple Watch</h1>
-<p class="sub">Probá los selectores de la pantalla de registro</p>
+<p class="sub">Probá el recorrido entre hoyos y el registro de golpes</p>
 <div class="watch" aria-label="Simulación visual de Apple Watch">
-<div class="screen">
-<div class="top"><span>REGISTRAR GOLPE</span><span>Hoyo 1</span></div>
-<button class="distance" id="distance"><small>Distancia</small><strong id="distanceValue">Ingresar distancia　 yd</strong></button>
-<div class="selectors">
-<button class="sel" data-selector="unit"><small>Unidad</small><b id="unitValue">Yardas　⌄</b></button>
-<button class="sel" data-selector="club"><small>Palo</small><b id="clubValue">Driver　⌄</b></button>
-<button class="sel lie" data-selector="lie"><small>Lie</small><b id="lieValue">Salida　⌄</b></button>
+  <section class="screen" id="gpsScreen">
+    <div class="top"><span>GPS</span><span>JOSÉ JURADO</span></div>
+    <div class="hole">
+      <button id="prevHole" aria-label="Hoyo anterior">‹</button>
+      <strong id="gpsHole">1</strong>
+      <button id="nextHole" aria-label="Hoyo siguiente">›</button>
+    </div>
+    <div class="distances">
+      <strong>—</strong><span>—</span><strong>—</strong>
+    </div>
+    <div class="gpsstatus" id="gpsStatus">Distancias GPS de demostración</div>
+    <button class="primary" id="goRegister">REGISTRAR GOLPE</button>
+  </section>
+
+  <section class="screen hidden" id="entryScreen">
+    <div class="top"><button class="secondary" id="backGps">‹ GPS</button><span id="entryHole">HOYO 1</span></div>
+    <button class="distance" id="distance"><small>Distancia</small><strong id="distanceValue">Ingresar distancia　 yd</strong></button>
+    <div class="selectors">
+      <button class="sel" data-selector="unit"><small>Unidad</small><b id="unitValue">Yardas　⌄</b></button>
+      <button class="sel" data-selector="club"><small>Palo</small><b id="clubValue">Driver　⌄</b></button>
+      <button class="sel lie" data-selector="lie"><small>Lie</small><b id="lieValue">Salida　⌄</b></button>
+    </div>
+    <button class="primary" id="save">✓ GUARDAR GOLPE</button>
+    <div class="count" id="count">0 golpes en este hoyo</div>
+  </section>
+
+  <div class="sheet" id="sheet">
+    <div class="sheethead"><strong id="sheetTitle">Palo</strong><button class="close" id="close">Cerrar</button></div>
+    <div class="options" id="options"></div>
+  </div>
 </div>
-<button class="save" id="save">✓ GUARDAR GOLPE</button>
-<div class="count" id="count">0 golpes en este hoyo</div>
-</div>
-<div class="sheet" id="sheet">
-<div class="sheethead"><strong id="sheetTitle">Palo</strong><button class="close" id="close">Cerrar</button></div>
-<div class="options" id="options"></div>
-</div>
-</div>
-<p class="hint">Tocá <b>Unidad</b>, <b>Palo</b> o <b>Lie</b> para abrir su lista. Elegí una opción y vas a ver cómo queda aplicada en la pantalla.</p>
+<p class="hint" id="hint">En GPS, usá las flechas para cambiar de hoyo y tocá <b>Registrar golpe</b>. Los guiones son ilustrativos: esta vista previa no toma GPS real.</p>
 <div class="note">Prototipo interactivo de navegación · No es la app nativa instalada en el reloj.</div>
 </main>
 <script>
@@ -71,18 +92,57 @@ const data={
  club:{title:"Palo",items:["Driver","Madera","Híbrido 3","Hierro 5","Hierro 6","Hierro 7","Hierro 8","Hierro 9","Pitching Wedge","A Wedge","52°","56°","60°","Putter","Otro"],value:"Driver"},
  lie:{title:"Lie",items:["Salida","Fairway","Rough","Rough profundo","Green","Bunker","Recuperación","Penalidad"],value:"Salida"}
 };
-let active=null, shots=0, distance="";
-const sheet=document.getElementById("sheet"), options=document.getElementById("options");
+const STORAGE_KEY="golfWatchPreviewShotsV2";
+let hole=1,active=null,distance="";
+let shots=[];
+try{shots=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(!Array.isArray(shots))shots=[]}catch(e){shots=[]}
+const sheet=document.getElementById("sheet"),options=document.getElementById("options");
+function countForHole(){return shots.filter(s=>s.hole===hole).length}
+function updateHole(){
+ document.getElementById("gpsHole").textContent=hole;
+ document.getElementById("entryHole").textContent="HOYO "+hole;
+ document.getElementById("count").textContent=countForHole()+" golpes en este hoyo";
+}
+function showScreen(which){
+ const gps=which==="gps";
+ document.getElementById("gpsScreen").classList.toggle("hidden",!gps);
+ document.getElementById("entryScreen").classList.toggle("hidden",gps);
+ document.getElementById("hint").innerHTML=gps
+ ? "En GPS, usá las flechas para cambiar de hoyo y tocá <b>Registrar golpe</b>. Los guiones son ilustrativos: esta vista previa no toma GPS real."
+ : "Cargá distancia, unidad, palo y lie. Al guardar, el golpe queda asociado al hoyo seleccionado.";
+ closeSheet();
+}
+function changeHole(delta){hole=Math.max(1,Math.min(18,hole+delta));distance="";updateHole();resetDistance()}
+function resetDistance(){document.getElementById("distanceValue").textContent="Ingresar distancia　"+(data.unit.value==="Yardas"?"yd":data.unit.value.toLowerCase())}
 function openSelector(key){
- active=key; const item=data[key]; document.getElementById("sheetTitle").textContent=item.title; options.innerHTML="";
- item.items.forEach(value=>{const b=document.createElement("button");b.className="option";b.innerHTML='<span></span><span class="check"></span>';b.firstChild.textContent=value;b.lastChild.textContent=value===item.value?"✓":"";b.onclick=()=>{item.value=value;document.getElementById(key+"Value").textContent=value+"　⌄";closeSheet()};options.appendChild(b)});
+ active=key;const item=data[key];document.getElementById("sheetTitle").textContent=item.title;options.innerHTML="";
+ item.items.forEach(value=>{
+  const b=document.createElement("button");b.className="option";
+  const label=document.createElement("span"),check=document.createElement("span");
+  label.textContent=value;check.className="check";check.textContent=value===item.value?"✓":"";
+  b.append(label,check);b.onclick=()=>{item.value=value;document.getElementById(key+"Value").textContent=value+"　⌄";if(key==="unit"&&distance)document.getElementById("distanceValue").textContent=distance+"　"+(value==="Yardas"?"yd":value.toLowerCase());closeSheet()};
+  options.appendChild(b);
+ });
  sheet.classList.add("open");
 }
 function closeSheet(){sheet.classList.remove("open");active=null}
 document.querySelectorAll("[data-selector]").forEach(b=>b.addEventListener("click",()=>openSelector(b.dataset.selector)));
 document.getElementById("close").onclick=closeSheet;
-document.getElementById("distance").onclick=()=>{const v=prompt("Ingresá la distancia");if(v!==null&&/^\d{1,4}$/.test(v)){distance=v;document.getElementById("distanceValue").textContent=v+"　"+(data.unit.value==="Yardas"?"yd":data.unit.value.toLowerCase())}};
-document.getElementById("save").onclick=()=>{if(!distance){alert("Primero ingresá una distancia.");return}shots++;document.getElementById("count").textContent=shots+" golpes en este hoyo · Guardado";distance="";document.getElementById("distanceValue").textContent="Ingresar distancia　yd"};
+document.getElementById("prevHole").onclick=()=>changeHole(-1);
+document.getElementById("nextHole").onclick=()=>changeHole(1);
+document.getElementById("goRegister").onclick=()=>showScreen("entry");
+document.getElementById("backGps").onclick=()=>showScreen("gps");
+document.getElementById("distance").onclick=()=>{
+ const v=prompt("Ingresá la distancia (hasta 4 cifras)");
+ if(v!==null&&/^\d{1,4}$/.test(v)){distance=v;document.getElementById("distanceValue").textContent=v+"　"+(data.unit.value==="Yardas"?"yd":data.unit.value.toLowerCase())}
+};
+document.getElementById("save").onclick=()=>{
+ if(!distance){alert("Primero ingresá una distancia.");return}
+ shots.push({hole,distance:Number(distance),unit:data.unit.value,club:data.club.value,lie:data.lie.value,date:new Date().toISOString()});
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(shots))}catch(e){}
+ distance="";resetDistance();updateHole();
+};
+updateHole();showScreen("gps");
 </script>
 </body>
 </html>
