@@ -80,11 +80,19 @@ struct ShotInboxView: View {
         NavigationStack {
             Group {
                 if inbox.shots.isEmpty {
-                    ContentUnavailableView(
-                        "Todavía no hay golpes",
-                        systemImage: "applewatch",
-                        description: Text("Los golpes que registres en el Apple Watch aparecerán acá cuando se sincronicen.")
-                    )
+                    VStack(spacing: 12) {
+                        Image(systemName: "applewatch")
+                            .font(.system(size: 42))
+                            .foregroundStyle(.secondary)
+                        Text("Todavía no hay golpes")
+                            .font(.headline)
+                        Text("Los golpes que registres en el Apple Watch aparecerán acá cuando se sincronicen.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding()
                 } else {
                     List(inbox.shots) { shot in
                         VStack(alignment: .leading, spacing: 5) {
