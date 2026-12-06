@@ -51,6 +51,17 @@ jobs:
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO build
 
+      - name: Build iPhone companion for simulator
+        working-directory: watch
+        run: |
+          xcodebuild \
+            -project GolfShotTrackerWatch.xcodeproj \
+            -scheme GolfShotTrackeriPhone \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath "$RUNNER_TEMP/GolfShotTrackeriPhoneBuild" \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO build
+
       - name: Boot simulator and capture app preview
         run: |
           set -euo pipefail
