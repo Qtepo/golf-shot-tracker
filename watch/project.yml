@@ -20,4 +20,21 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Usamos tu ubicación para calcular las distancias al green."
         INFOPLIST_KEY_WKWatchOnly: YES
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.qtepo.golfshottracker.iphone
+        CODE_SIGNING_ALLOWED: NO
+
+  GolfShotTrackeriPhone:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: iPhone/Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.qtepo.golfshottracker.iphone
+        PRODUCT_NAME: Golf Shot Tracker
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "La ubicación se utiliza para funciones de golf cuando las habilites."
         CODE_SIGNING_ALLOWED: NO
