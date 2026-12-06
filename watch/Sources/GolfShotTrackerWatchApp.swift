@@ -310,16 +310,12 @@ struct ContentView: View {
                 .controlSize(.mini)
                 .disabled((Int(shotDistanceInput) ?? 0) <= 0 || (Int(shotDistanceInput) ?? 10000) > 9999)
 
-                HStack(spacing: 4) {
-                    Text("\(shots.filter { $0.hole == hole }.count) golpes en este hoyo")
-                    if showSaved {
-                        Text("· Guardado")
-                            .foregroundStyle(.green)
-                    }
+                if showSaved {
+                    Text("Guardado")
+                        .font(.system(size: 9))
+                        .foregroundStyle(.green)
+                        .lineLimit(1)
                 }
-                .font(.system(size: 9))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
             }
             .padding(.horizontal, 5)
             .padding(.bottom, 1)
