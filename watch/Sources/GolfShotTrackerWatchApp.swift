@@ -241,41 +241,24 @@ struct ContentView: View {
                 }
                 .buttonStyle(.plain)
 
-                Picker("Unidad · \\(selectedUnit)", selection: $selectedUnit) {
-                    Text("Yardas").tag("Yardas")
-                    Text("Pies").tag("Pies")
-                    Text("Pasos").tag("Pasos")
-                }
-                .pickerStyle(.navigationLink)
-                .font(.system(size: 10))
-                .padding(.horizontal, 5)
-                .frame(maxWidth: .infinity, minHeight: 23)
-                .background(Color.gray.opacity(0.18))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                Picker("Palo · \(selectedClub)", selection: $selectedClub) {
-                    ForEach(clubs, id: \.self) { club in
-                        Text(club).tag(club)
+                HStack(spacing: 5) {
+                    compactMenu(title: "Unidad", value: selectedUnit, width: 88) {
+                        ForEach(["Yardas", "Pies", "Pasos"], id: \.self) { unit in
+                            Button(unit) { selectedUnit = unit }
+                        }
+                    }
+                    compactMenu(title: "Palo", value: selectedClub, width: 142) {
+                        ForEach(clubs, id: \.self) { club in
+                            Button(club) { selectedClub = club }
+                        }
                     }
                 }
-                .pickerStyle(.navigationLink)
-                .font(.system(size: 12))
-                .padding(.horizontal, 5)
-                .frame(maxWidth: .infinity, minHeight: 29)
-                .background(Color.gray.opacity(0.18))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
 
-                Picker("Lie · \(selectedLie)", selection: $selectedLie) {
+                compactMenu(title: "Lie", value: selectedLie, width: nil) {
                     ForEach(lies, id: \.self) { lie in
-                        Text(lie).tag(lie)
+                        Button(lie) { selectedLie = lie }
                     }
                 }
-                .pickerStyle(.navigationLink)
-                .font(.system(size: 12))
-                .padding(.horizontal, 5)
-                .frame(maxWidth: .infinity, minHeight: 29)
-                .background(Color.gray.opacity(0.18))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 Button {
                     guard let value = Int(shotDistanceInput), value > 0, value <= 9999 else { return }
@@ -318,6 +301,27 @@ struct ContentView: View {
             .padding(.horizontal, 5)
             .padding(.bottom, 1)
         }
+    }
+
+    private func compactMenu<Content: View>(title: String, value: String, width: CGFloat?, @ViewBuilder content: () -> Content) -> some View {
+        Menu {
+            content()
+        } label: {
+            VStack(spacing: 1) {
+                Text(title)
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(.secondary)
+                Text(value)
+                    .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: width == nil ? .infinity : nil)
+            .frame(width: width, height: 32)
+            .background(Color.gray.opacity(0.22))
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
     }
 
     private var distanceKeypad: some View {
