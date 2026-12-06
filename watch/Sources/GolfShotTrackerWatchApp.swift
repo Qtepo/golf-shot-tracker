@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreLocation
+import WatchConnectivity
 
 @main
 struct GolfShotTrackerWatchApp: App {
@@ -297,6 +298,7 @@ struct ContentView: View {
                     )
                     shots.append(shot)
                     UserDefaults.standard.saveShots(shots)
+                    WatchSyncManager.shared.sendShot(shot)
                     shotDistanceInput = ""
                     selectedLie = "Fairway"
                     showSaved = true
