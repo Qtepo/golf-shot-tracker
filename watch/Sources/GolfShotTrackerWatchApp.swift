@@ -92,6 +92,20 @@ private final class GPSManager: NSObject, ObservableObject, CLLocationManagerDel
     }
 }
 
+private enum ShotSelector: String, Identifiable {
+    case unit, club, lie
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .unit: return "Unidad"
+        case .club: return "Palo"
+        case .lie: return "Lie"
+        }
+    }
+}
+
 private struct SavedShot: Codable, Identifiable {
     let id: UUID
     let hole: Int
@@ -113,6 +127,7 @@ struct ContentView: View {
     @State private var shots: [SavedShot] = UserDefaults.standard.loadShots()
     @State private var showSaved = false
     @State private var showDistanceKeypad = false
+    @State private var activeSelector: ShotSelector?
     @State private var page = ProcessInfo.processInfo.arguments.contains("--preview-shot-entry") ? 1 : 0
 
     private let clubs = ["Driver", "Madera", "Híbrido 3", "Hierro 5", "Hierro 6", "Hierro 7", "Hierro 8", "Hierro 9", "Pitching Wedge", "A Wedge", "52°", "56°", "60°", "Putter", "Otro"]
@@ -139,6 +154,26 @@ struct ContentView: View {
         .tabViewStyle(.page(indexDisplayMode: .automatic))
         .sheet(isPresented: $showDistanceKeypad) {
             distanceKeypad
+        }
+        .sheet(item: $activeSelector) { selector in
+            NavigationStack {
+                List(options(for: selector), id: \.self) { option in
+                    Button {
+                        setSelection(option, for: selector)
+                        activeSelector = nil
+                    } label: {
+                        HStack {
+                            Text(option)
+                            Spacer()
+                            if currentSelection(for: selector) == option {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(.green)
+                            }
+                        }
+                    }
+                }
+                .navigationTitle(selector.title)
+            }
         }
     }
 
@@ -242,11 +277,11 @@ struct ContentView: View {
                 .buttonStyle(.plain)
 
                 HStack(spacing: 5) {
-                    compactSelector(title: "Unidad", options: ["Yardas", "Pies", "Pasos"], selection: $selectedUnit)
-                    compactSelector(title: "Palo", options: clubs, selection: $selectedClub)
+                    compactSelector(selector: .unit, selection: $selectedUnit)
+                    compactSelector(selector: .club, selection: $selectedClub)
                 }
 
-                compactSelector(title: "Lie", options: lies, selection: $selectedLie)
+                compactSelector(selector: .lie, selection: $selectedLie)
 
                 Button {
                     guard let value = Int(shotDistanceInput), value > 0, value <= 9999 else { return }
@@ -291,16 +326,12 @@ struct ContentView: View {
         }
     }
 
-    private func compactSelector(title: String, options: [String], selection: Binding<String>) -> some View {
+    private func compactSelector(selector: ShotSelector, selection: Binding<String>) -> some View {
         Button {
-            guard let currentIndex = options.firstIndex(of: selection.wrappedValue) else {
-                selection.wrappedValue = options.first ?? ""
-                return
-            }
-            selection.wrappedValue = options[(currentIndex + 1) % options.count]
+            activeSelector = selector
         } label: {
             VStack(spacing: 1) {
-                Text(title)
+                Text(selector.title)
                     .font(.system(size: 9, weight: .medium))
                     .foregroundStyle(.secondary)
                 HStack(spacing: 3) {
@@ -319,6 +350,30 @@ struct ContentView: View {
             .clipShape(RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
+    }
+
+    private func options(for selector: ShotSelector) -> [String] {
+        switch selector {
+        case .unit: return ["Yardas", "Pies", "Pasos"]
+        case .club: return clubs
+        case .lie: return lies
+        }
+    }
+
+    private func currentSelection(for selector: ShotSelector) -> String {
+        switch selector {
+        case .unit: return selectedUnit
+        case .club: return selectedClub
+        case .lie: return selectedLie
+        }
+    }
+
+    private func setSelection(_ value: String, for selector: ShotSelector) {
+        switch selector {
+        case .unit: selectedUnit = value
+        case .club: selectedClub = value
+        case .lie: selectedLie = value
+        }
     }
 
     private var distanceKeypad: some View {
