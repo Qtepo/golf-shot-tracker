@@ -242,11 +242,11 @@ struct ContentView: View {
                 .buttonStyle(.plain)
 
                 HStack(spacing: 5) {
-                    compactSelector(title: "Unidad", options: ["Yardas", "Pies", "Pasos"], selection: $selectedUnit, width: 88)
-                    compactSelector(title: "Palo", options: clubs, selection: $selectedClub, width: 142)
+                    compactSelector(title: "Unidad", options: ["Yardas", "Pies", "Pasos"], selection: $selectedUnit)
+                    compactSelector(title: "Palo", options: clubs, selection: $selectedClub)
                 }
 
-                compactSelector(title: "Lie", options: lies, selection: $selectedLie, width: nil)
+                compactSelector(title: "Lie", options: lies, selection: $selectedLie)
 
                 Button {
                     guard let value = Int(shotDistanceInput), value > 0, value <= 9999 else { return }
@@ -291,7 +291,7 @@ struct ContentView: View {
         }
     }
 
-    private func compactSelector(title: String, options: [String], selection: Binding<String>, width: CGFloat?) -> some View {
+    private func compactSelector(title: String, options: [String], selection: Binding<String>) -> some View {
         Button {
             guard let currentIndex = options.firstIndex(of: selection.wrappedValue) else {
                 selection.wrappedValue = options.first ?? ""
@@ -307,13 +307,14 @@ struct ContentView: View {
                     Text(selection.wrappedValue)
                         .font(.system(size: 11, weight: .semibold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.55)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 8, weight: .bold))
                 }
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: width == nil ? .infinity : nil)
-            .frame(width: width, height: 32)
+            .frame(maxWidth: .infinity)
+            .frame(height: 32)
             .background(Color.gray.opacity(0.22))
             .clipShape(RoundedRectangle(cornerRadius: 8))
         }
