@@ -17,6 +17,16 @@ final class ShotInbox: NSObject, ObservableObject, WCSessionDelegate {
     @Published private(set) var connectionText = "Preparando conexión con Apple Watch…"
     private let storageKey = "receivedWatchShotsV1"
 
+    var totalShots: Int { shots.count }
+
+    var holesRecorded: Int { Set(shots.map(\\.hole)).count }
+
+    var shotsByHole: [(hole: Int, shots: [ReceivedShot])] {
+        Dictionary(grouping: shots, by: \\.hole)
+            .map { (hole: $0.key, shots: $0.value.sorted { $0.date < $1.date }) }
+            .sorted { $0.hole < $1.hole }
+    }
+
     var csvExport: String {
         var rows = ["fecha,hoyo,palo,lie,distancia,unidad,centro_green_yd"]
         let formatter = ISO8601DateFormatter()
@@ -116,19 +126,42 @@ struct ShotInboxView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding()
                 } else {
-                    List(inbox.shots) { shot in
-                        VStack(alignment: .leading, spacing: 5) {
+                    List {
+                        Section("Resumen de la ronda") {
                             HStack {
-                                Text("Hoyo \(shot.hole) · \(shot.club)").fontWeight(.semibold)
+                                Label("Golpes registrados", systemImage: "figure.golf")
                                 Spacer()
-                                Text("\(shot.distance) \(shot.unit == "Yardas" ? "yd" : shot.unit.lowercased())")
+                                Text("\\(inbox.totalShots)")
+                                    .fontWeight(.semibold)
                                     .monospacedDigit()
                             }
-                            Text("\(shot.lie) · \(shot.date.formatted(date: .abbreviated, time: .shortened))")
-                                .font(.caption).foregroundStyle(.secondary)
-                            if shot.centerYards >= 0 {
-                                Text("Centro del green al registrar: \(shot.centerYards) yd")
-                                    .font(.caption2).foregroundStyle(.secondary)
+                            HStack {
+                                Label("Hoyos con registros", systemImage: "flag")
+                                Spacer()
+                                Text("\\(inbox.holesRecorded)")
+                                    .fontWeight(.semibold)
+                                    .monospacedDigit()
+                            }
+                        }
+
+                        ForEach(inbox.shotsByHole, id: \\.hole) { group in
+                            Section("Hoyo \\(group.hole) · \\(group.shots.count) golpes") {
+                                ForEach(group.shots) { shot in
+                                    VStack(alignment: .leading, spacing: 5) {
+                                        HStack {
+                                            Text(shot.club).fontWeight(.semibold)
+                                            Spacer()
+                                            Text("\\(shot.distance) \\(shot.unit == "Yardas" ? "yd" : shot.unit.lowercased())")
+                                                .monospacedDigit()
+                                        }
+                                        Text("\\(shot.lie) · \\(shot.date.formatted(date: .abbreviated, time: .shortened))")
+                                            .font(.caption).foregroundStyle(.secondary)
+                                        if shot.centerYards >= 0 {
+                                            Text("Centro del green al registrar: \\(shot.centerYards) yd")
+                                                .font(.caption2).foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
