@@ -12,7 +12,6 @@ struct ReceivedShot: Codable, Identifiable {
     let date: Date
 }
 
-@MainActor
 final class ShotInbox: NSObject, ObservableObject, WCSessionDelegate {
     @Published private(set) var shots: [ReceivedShot] = []
     @Published private(set) var connectionText = "Preparando conexión con Apple Watch…"
