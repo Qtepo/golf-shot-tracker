@@ -19,7 +19,6 @@ targets:
         TARGETED_DEVICE_FAMILY: "4"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Usamos tu ubicación para calcular las distancias al green."
-        INFOPLIST_KEY_WKWatchOnly: YES
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.qtepo.golfshottracker.iphone
         CODE_SIGNING_ALLOWED: NO
 
