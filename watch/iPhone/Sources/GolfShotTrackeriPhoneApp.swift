@@ -19,10 +19,10 @@ final class ShotInbox: NSObject, ObservableObject, WCSessionDelegate {
 
     var totalShots: Int { shots.count }
 
-    var holesRecorded: Int { Set(shots.map(\\.hole)).count }
+    var holesRecorded: Int { Set(shots.map(\.hole)).count }
 
     var shotsByHole: [(hole: Int, shots: [ReceivedShot])] {
-        Dictionary(grouping: shots, by: \\.hole)
+        Dictionary(grouping: shots, by: \.hole)
             .map { (hole: $0.key, shots: $0.value.sorted { $0.date < $1.date }) }
             .sorted { $0.hole < $1.hole }
     }
@@ -42,7 +42,7 @@ final class ShotInbox: NSObject, ObservableObject, WCSessionDelegate {
             ]
             let escaped = fields.map { value -> String in
                 let safe = value.replacingOccurrences(of: "\"", with: "\"\"")
-                return "\"\\(safe)\""
+                return "\"\(safe)\""
             }
             rows.append(escaped.joined(separator: ","))
         }
@@ -131,33 +131,33 @@ struct ShotInboxView: View {
                             HStack {
                                 Label("Golpes registrados", systemImage: "figure.golf")
                                 Spacer()
-                                Text("\\(inbox.totalShots)")
+                                Text("\(inbox.totalShots)")
                                     .fontWeight(.semibold)
                                     .monospacedDigit()
                             }
                             HStack {
                                 Label("Hoyos con registros", systemImage: "flag")
                                 Spacer()
-                                Text("\\(inbox.holesRecorded)")
+                                Text("\(inbox.holesRecorded)")
                                     .fontWeight(.semibold)
                                     .monospacedDigit()
                             }
                         }
 
-                        ForEach(inbox.shotsByHole, id: \\.hole) { group in
-                            Section("Hoyo \\(group.hole) · \\(group.shots.count) golpes") {
+                        ForEach(inbox.shotsByHole, id: \.hole) { group in
+                            Section("Hoyo \(group.hole) · \(group.shots.count) golpes") {
                                 ForEach(group.shots) { shot in
                                     VStack(alignment: .leading, spacing: 5) {
                                         HStack {
                                             Text(shot.club).fontWeight(.semibold)
                                             Spacer()
-                                            Text("\\(shot.distance) \\(shot.unit == "Yardas" ? "yd" : shot.unit.lowercased())")
+                                            Text("\(shot.distance) \(shot.unit == "Yardas" ? "yd" : shot.unit.lowercased())")
                                                 .monospacedDigit()
                                         }
-                                        Text("\\(shot.lie) · \\(shot.date.formatted(date: .abbreviated, time: .shortened))")
+                                        Text("\(shot.lie) · \(shot.date.formatted(date: .abbreviated, time: .shortened))")
                                             .font(.caption).foregroundStyle(.secondary)
                                         if shot.centerYards >= 0 {
-                                            Text("Centro del green al registrar: \\(shot.centerYards) yd")
+                                            Text("Centro del green al registrar: \(shot.centerYards) yd")
                                                 .font(.caption2).foregroundStyle(.secondary)
                                         }
                                     }
