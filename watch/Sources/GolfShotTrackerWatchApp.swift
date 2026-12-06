@@ -204,13 +204,13 @@ struct ContentView: View {
 
     private var shotEntryPage: some View {
         ScrollView {
-            VStack(spacing: 5) {
+            VStack(spacing: 2) {
                 HStack {
                     Text("REGISTRAR GOLPE")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: 10, weight: .bold))
                     Spacer()
                     Text("Hoyo \(hole)")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
 
@@ -223,7 +223,7 @@ struct ContentView: View {
                                 .font(.system(size: 10))
                                 .foregroundStyle(.secondary)
                             Text(shotDistanceInput.isEmpty ? "Ingresar distancia" : shotDistanceInput)
-                                .font(.system(size: 17, weight: .bold, design: .rounded))
+                                .font(.system(size: 14, weight: .bold, design: .rounded))
                                 .monospacedDigit()
                                 .foregroundStyle(.primary)
                         }
@@ -235,7 +235,7 @@ struct ContentView: View {
                             .font(.system(size: 13, weight: .semibold))
                     }
                     .padding(.horizontal, 9)
-                    .frame(maxWidth: .infinity, minHeight: 42)
+                    .frame(maxWidth: .infinity, minHeight: 31)
                     .background(Color.gray.opacity(0.18))
                     .clipShape(RoundedRectangle(cornerRadius: 9))
                 }
@@ -247,9 +247,9 @@ struct ContentView: View {
                     Text("Pasos").tag("Pasos")
                 }
                 .pickerStyle(.navigationLink)
-                .font(.system(size: 12))
+                .font(.system(size: 10))
                 .padding(.horizontal, 5)
-                .frame(maxWidth: .infinity, minHeight: 29)
+                .frame(maxWidth: .infinity, minHeight: 23)
                 .background(Color.gray.opacity(0.18))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
@@ -296,12 +296,12 @@ struct ContentView: View {
                     showSaved = true
                 } label: {
                     Label("GUARDAR GOLPE", systemImage: "checkmark.circle.fill")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: 10, weight: .bold))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.green)
-                .controlSize(.regular)
+                .controlSize(.mini)
                 .disabled((Int(shotDistanceInput) ?? 0) <= 0 || (Int(shotDistanceInput) ?? 10000) > 9999)
 
                 HStack(spacing: 4) {
@@ -311,12 +311,12 @@ struct ContentView: View {
                             .foregroundStyle(.green)
                     }
                 }
-                .font(.system(size: 10))
+                .font(.system(size: 9))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             }
             .padding(.horizontal, 5)
-            .padding(.bottom, 5)
+            .padding(.bottom, 1)
         }
     }
 
