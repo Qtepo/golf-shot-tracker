@@ -36,7 +36,7 @@ final class ShotInbox: NSObject, ObservableObject, WCSessionDelegate {
             }
             rows.append(escaped.joined(separator: ","))
         }
-        return rows.joined(separator: "\\n")
+        return rows.joined(separator: "\n")
     }
 
     override init() {
