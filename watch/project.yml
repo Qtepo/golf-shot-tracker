@@ -28,6 +28,9 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: iPhone/Sources
+    dependencies:
+      - target: GolfShotTrackerWatch
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.qtepo.golfshottracker.iphone
